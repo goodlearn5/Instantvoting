@@ -239,6 +239,15 @@ export async function loadStaticBaselines() {
   ]);
   const mayors = mayorsRes.ok ? await mayorsRes.json() : null;
   const councilors = councilorsRes.ok ? await councilorsRes.json() : null;
+  if (mayors) {
+    mayors.snapshotUpdatedAt = mayors.snapshotUpdatedAt || mayors.updatedAt;
+    mayors.stationProgressUpdatedAt = mayors.stationProgressUpdatedAt || mayors.updatedAt;
+  }
+  if (councilors) {
+    councilors.snapshotUpdatedAt = councilors.snapshotUpdatedAt || councilors.updatedAt;
+    councilors.stationProgressUpdatedAt =
+      councilors.stationProgressUpdatedAt || councilors.updatedAt;
+  }
   return { mayors, councilors };
 }
 
@@ -253,6 +262,10 @@ export function mergeStaticBaseline(current, freshStatic, type = 'mayors') {
   if (!current) return freshStatic;
 
   const clone = structuredClone(current);
+  clone.snapshotUpdatedAt = freshStatic.snapshotUpdatedAt || freshStatic.updatedAt;
+  clone.stationProgressUpdatedAt =
+    freshStatic.stationProgressUpdatedAt || freshStatic.updatedAt;
+
   if (type === 'mayors') {
     const freshCityMap = new Map((freshStatic.cities || []).map((c) => [c.id, c]));
     for (const city of clone.cities || []) {
@@ -263,6 +276,9 @@ export function mergeStaticBaseline(current, freshStatic, type = 'mayors') {
           active: Math.max(city.stationProgress?.active || 0, fCity.stationProgress.active || 0),
           total: Math.max(city.stationProgress?.total || 0, fCity.stationProgress.total || 0),
         };
+      }
+      if (typeof fCity.castedVotes === 'number') {
+        city.castedVotes = Math.max(city.castedVotes || 0, fCity.castedVotes);
       }
       const fCandMap = new Map((fCity.candidates || []).map((c) => [c.normName, c]));
       for (const cand of city.candidates || []) {
@@ -295,6 +311,9 @@ export function mergeStaticBaseline(current, freshStatic, type = 'mayors') {
           active: Math.max(dist.stationProgress?.active || 0, fDist.stationProgress.active || 0),
           total: Math.max(dist.stationProgress?.total || 0, fDist.stationProgress.total || 0),
         };
+      }
+      if (typeof fDist.castedVotes === 'number') {
+        dist.castedVotes = Math.max(dist.castedVotes || 0, fDist.castedVotes);
       }
       const fCandMap = new Map((fDist.candidates || []).map((c) => [c.normName, c]));
       for (const cand of dist.candidates || []) {
@@ -349,6 +368,9 @@ export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
         for (const dist of list) {
           const city = resolveCity(dist.districtId) || resolveCity(dist.districtName);
           if (!city) continue;
+          const targetCity = cityById.get(city.id);
+          const casted = parseVoteInt(dist.castedVotes);
+          if (targetCity && casted !== null) targetCity.castedVotes = casted;
           for (const c of dist.candidates || []) {
             const target = findCand(city.id, c.profileName);
             const v = parseVoteInt(c.votes);
@@ -376,11 +398,18 @@ export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
     })()
   );
 
-  // 2. LTN direct 22 cities (ACAO=*) -> CEC, SETN, TVBS backfill
+  // 2. LTN direct 22 cities + realtime_elected (ACAO=*) -> CEC, SETN, TVBS backfill
   jobs.push(
     (async () => {
       const t0 = performance.now();
       let ok = 0;
+      const electedPromise = fetch(
+        `https://vote2-dot-ltn-election.de.r.appspot.com/outer/realtime_elected.txt?_=${Date.now()}`,
+        { signal: AbortSignal.timeout(5000) }
+      )
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+
       await mapLimit(CITY_META, 6, async (city) => {
         try {
           const res = await fetch(
@@ -408,6 +437,17 @@ export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
           // Ignore single city error
         }
       });
+
+      const electedJson = await electedPromise;
+      if (electedJson?.code === '200' && Array.isArray(electedJson?.data?.winners)) {
+        for (const w of electedJson.data.winners) {
+          const city = CITY_META.find((c) => c.ltnId === Number(w.RNo)) || resolveCity(w.RName);
+          if (!city || !w.Name) continue;
+          const target = findCand(city.id, w.Name);
+          if (target) target.elected = true;
+        }
+      }
+
       if (ok > 0) {
         healthMap.set('ltn', {
           id: 'ltn',
@@ -499,9 +539,13 @@ export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
       return (a.number ?? 99) - (b.number ?? 99);
     });
     city.totalMedianVotes = city.candidates.reduce((acc, c) => acc + c.stats.median, 0);
+    if (!city.castedVotes) city.castedVotes = city.totalMedianVotes;
     city.leader = city.candidates[0] || null;
   }
 
+  clone.snapshotUpdatedAt = clone.snapshotUpdatedAt || baselineSnapshot.updatedAt;
+  clone.stationProgressUpdatedAt =
+    clone.stationProgressUpdatedAt || baselineSnapshot.stationProgressUpdatedAt || baselineSnapshot.updatedAt;
   clone.updatedAt = Date.now();
   clone.health = Array.from(healthMap.values());
   return clone;
@@ -560,6 +604,8 @@ export async function pollDirectCouncilors(baselineCouncilors) {
       if (!targetDist.toponyms && cachedDistrictToponyms?.has(dist.subDistrictId)) {
         targetDist.toponyms = cachedDistrictToponyms.get(dist.subDistrictId);
       }
+      const casted = parseVoteInt(dist.castedVotes);
+      if (casted !== null) targetDist.castedVotes = casted;
 
       for (const c of dist.candidates || []) {
         const nn = normCand(c.profileName);
@@ -631,6 +677,11 @@ export async function pollDirectCouncilors(baselineCouncilors) {
     }
 
     clone.health = Array.from(healthMap.values());
+    clone.snapshotUpdatedAt = clone.snapshotUpdatedAt || baselineCouncilors.updatedAt;
+    clone.stationProgressUpdatedAt =
+      clone.stationProgressUpdatedAt ||
+      baselineCouncilors.stationProgressUpdatedAt ||
+      baselineCouncilors.updatedAt;
     clone.updatedAt = now;
     return clone;
   } catch (e) {

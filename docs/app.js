@@ -89,6 +89,29 @@ function getMetricValue(cand, metric) {
   return cand.votes[metric] ?? -1;
 }
 
+function formatStationProgress(prog, castedVotes, totalMedianVotes, mode, snapshotTs) {
+  const votesCount = castedVotes > 0 ? castedVotes : totalMedianVotes;
+  const votesTag = votesCount > 0 ? `已開 ${fmtNum(votesCount)} 票` : '等待開票';
+
+  if (prog?.total > 0 && (prog.active > 0 || totalMedianVotes === 0)) {
+    const active = Math.min(prog.total, prog.active || 0);
+    const pct = Math.min(100, Math.round((active / prog.total) * 100));
+    const snapTag =
+      mode === 'static' && snapshotTs
+        ? `<span class="snapshot-note" title="投開票所數無CORS，依靜態快照更新">所數快照 ${fmtTime(snapshotTs).slice(0, 5)}</span>`
+        : '';
+    return `
+      <span class="st-prog-wrap">
+        <span class="mono">投開票所 ${fmtNum(active)} / ${fmtNum(prog.total)} (${pct}%)</span>
+        <span class="st-prog-bar"><span class="st-prog-fill" style="width:${pct}%"></span></span>
+        ${snapTag}
+      </span>
+    `;
+  }
+
+  return `<span class="mono">媒體即時開票・${votesTag}</span>`;
+}
+
 function renderHeaderStatus() {
   if (state.mode === 'server') {
     els.modeBadge.textContent = '本地 SSE 即時模式';
@@ -148,6 +171,14 @@ function renderKpiStrip() {
     const totalDistricts = cSnap.cities.reduce((a, c) => a + c.districtCount, 0);
     const activeDistricts = cSnap.cities.reduce((a, c) => a + c.activeDistricts, 0);
     const totalQuota = cSnap.cities.reduce((a, c) => a + c.totalQuota, 0);
+    let electedCount = 0;
+    for (const c of cSnap.cities) {
+      for (const d of c.districts) {
+        for (const cand of d.candidates) {
+          if (cand.elected) electedCount++;
+        }
+      }
+    }
     const curCity = cSnap.cities.find((c) => c.id === state.selectedCouncilorCity);
     els.councilorCountBadge.textContent = `${totalDistricts} 選區`;
 
@@ -163,9 +194,9 @@ function renderKpiStrip() {
         <div class="kpi-sub">含應選席次安全門檻線與婦保標記</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">全台應選議員總席次</div>
-        <div class="kpi-value mono">${totalQuota || '—'} 席</div>
-        <div class="kpi-sub">依目前已公開應選名額選區統計</div>
+        <div class="kpi-label">已宣布當選 / 總應選</div>
+        <div class="kpi-value mono">${electedCount} / ${totalQuota || '—'} 席</div>
+        <div class="kpi-sub">${electedCount > 0 ? '已標註「當選」於候選人姓名旁' : '持續統計各選區當選公告中'}</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">目前檢視縣市</div>
@@ -182,20 +213,19 @@ function renderKpiStrip() {
   const totalCount = snap.health.length;
   const reportingCities = snap.cities.filter((c) => c.totalMedianVotes > 0).length;
 
-  let maxSpreadCity = null;
-  let maxSpreadVal = 0;
+  const electedList = [];
   for (const city of snap.cities) {
-    for (const cand of city.candidates) {
-      if (cand.stats.spread > maxSpreadVal) {
-        maxSpreadVal = cand.stats.spread;
-        maxSpreadCity = { city: city.name, cand: cand.name, spread: cand.stats.spread };
-      }
-    }
+    const winner = city.candidates.find((c) => c.elected);
+    if (winner) electedList.push(`${city.name.slice(0, 2)}:${winner.name}`);
   }
 
   const sixCities = snap.cities.filter((c) => c.group === '六都');
   const sixSummary = sixCities
-    .map((c) => `${c.name.slice(0, 2)}:${c.leader?.name || '-'}`)
+    .map((c) => {
+      const winner = c.candidates.find((x) => x.elected);
+      const lead = winner || c.leader;
+      return `${c.name.slice(0, 2)}:${lead?.name || '-'}${winner ? '【當選】' : ''}`;
+    })
     .join(' / ');
 
   els.kpiStrip.innerHTML = `
@@ -210,12 +240,12 @@ function renderKpiStrip() {
       <div class="kpi-sub">支援即時推播與雙模式備援</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">目前最大台差（媒體 vs 官方/他台）</div>
-      <div class="kpi-value mono">${maxSpreadCity ? fmtNum(maxSpreadVal) + ' 票' : '—'}</div>
-      <div class="kpi-sub">${maxSpreadCity ? `${maxSpreadCity.city}・${maxSpreadCity.cand}` : '等待各台開票數據'}</div>
+      <div class="kpi-label">已自行／正式宣布當選</div>
+      <div class="kpi-value mono">${electedList.length} / ${snap.cities.length} 縣市</div>
+      <div class="kpi-sub">${electedList.length ? escapeHtml(electedList.join('・')) : '開票進行中，尚未有縣市宣布當選'}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">六都暫時領先</div>
+      <div class="kpi-label">六都最新戰況</div>
       <div class="kpi-value" style="font-size:13px;line-height:1.5;">${escapeHtml(sixSummary)}</div>
       <div class="kpi-sub">依目前選擇指標排序</div>
     </div>
@@ -442,9 +472,14 @@ function renderMayors() {
         0
       );
       const leader = sortedCandidates[0];
-      const prog = city.stationProgress;
-      const progText =
-        prog?.total > 0 ? `投開票所 ${fmtNum(prog.active)} / ${fmtNum(prog.total)}` : '媒體即時報票中';
+      const electedWinner = sortedCandidates.find((c) => c.elected);
+      const progHtml = formatStationProgress(
+        city.stationProgress,
+        city.castedVotes,
+        city.totalMedianVotes,
+        state.mode,
+        snap.stationProgressUpdatedAt || snap.snapshotUpdatedAt
+      );
 
       const drawerOpen = state.openDrawers.has(city.id);
       const detail = state.cityDetails.get(city.id);
@@ -454,7 +489,7 @@ function renderMayors() {
           const cellsHtml = renderVoteCells(cand, visibleStations, `m:${city.id}`, nextPrevVotes);
           const wideSpread = cand.stats.spread > 15000 ? 'wide' : '';
           return `
-            <tr>
+            <tr class="${cand.elected ? 'is-elected' : ''}">
               <td>
                 <div class="cand-cell">
                   <span class="cand-no">${cand.number ?? '-'}</span>
@@ -487,13 +522,15 @@ function renderMayors() {
               <h2 class="city-name">${escapeHtml(city.name)}</h2>
               <span class="group-badge">${escapeHtml(city.group)}</span>
               ${
-                leader && getMetricValue(leader, state.sortMetric) > 0
-                  ? `<span class="leader-badge">${leader.elected ? '當選' : '領先'}: ${escapeHtml(leader.name)}</span>`
-                  : ''
+                electedWinner
+                  ? `<span class="elected-header-badge">當選：${escapeHtml(electedWinner.name)}</span>`
+                  : leader && getMetricValue(leader, state.sortMetric) > 0
+                    ? `<span class="leader-badge">領先：${escapeHtml(leader.name)}</span>`
+                    : ''
               }
             </div>
             <div class="city-meta">
-              <span class="mono">${progText}</span>
+              ${progHtml}
               <button class="drawer-btn" data-toggle-drawer="${city.id}" type="button">
                 ${drawerOpen ? '收合分析 ▲' : '走勢與台差 ▼'}
               </button>
@@ -518,7 +555,10 @@ function renderMayors() {
               <span>${
                 topCands
                   .filter((c) => getMetricValue(c, state.sortMetric) > 0)
-                  .map((c) => `${escapeHtml(c.name)} ${fmtNum(getMetricValue(c, state.sortMetric))}`)
+                  .map(
+                    (c) =>
+                      `${escapeHtml(c.name)}${c.elected ? '【當選】' : ''} ${fmtNum(getMetricValue(c, state.sortMetric))}`
+                  )
                   .join(' ｜ ') || '尚無票數'
               }</span>
               <span class="mono">共 ${city.candidates.length} 名候選人</span>
@@ -673,9 +713,13 @@ function renderCouncilors() {
       });
 
       const quota = dist.electedQuota || 0;
-      const prog = dist.stationProgress;
-      const progText =
-        prog?.total > 0 ? `投開票所 ${fmtNum(prog.active)} / ${fmtNum(prog.total)}` : '媒體即時報票中';
+      const progHtml = formatStationProgress(
+        dist.stationProgress,
+        dist.castedVotes,
+        dist.totalMedianVotes,
+        state.mode,
+        cSnap.stationProgressUpdatedAt || cSnap.snapshotUpdatedAt
+      );
 
       const rowsHtml = sorted
         .map((cand, idx) => {
@@ -689,8 +733,15 @@ function renderCouncilors() {
             nextPrevVotes
           );
 
+          const rowClasses = [
+            cand.elected ? 'is-elected' : '',
+            inSafety ? 'in-safety-zone' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+
           const rowHtml = `
-            <tr class="${inSafety ? 'in-safety-zone' : ''}">
+            <tr class="${rowClasses}">
               <td>
                 <div class="cand-cell">
                   <span class="cand-rank mono">${rank}</span>
@@ -735,7 +786,7 @@ function renderCouncilors() {
               <span class="group-badge mono">共 ${dist.candidates.length} 人參選</span>
             </div>
             <div class="city-meta">
-              <span class="mono">${progText}</span>
+              ${progHtml}
             </div>
           </div>
           ${
