@@ -1,6 +1,7 @@
 import {
   detectMode,
   loadStaticBaselines,
+  mergeStaticBaseline,
   pollDirectCouncilors,
   pollDirectMayors,
 } from './client-live.js';
@@ -864,6 +865,23 @@ function connectSSE() {
 async function runDirectPoll(forceYahoo = false) {
   if (state.paused) return;
   state.directPollCount++;
+  if (state.directPollCount % 6 === 0) {
+    try {
+      const fresh = await loadStaticBaselines();
+      if (fresh.mayors) {
+        state.snapshot = mergeStaticBaseline(state.snapshot, fresh.mayors, 'mayors');
+      }
+      if (fresh.councilors) {
+        state.councilorSnapshot = mergeStaticBaseline(
+          state.councilorSnapshot,
+          fresh.councilors,
+          'councilors'
+        );
+      }
+    } catch {
+      // Ignore transient baseline reload failure
+    }
+  }
   const includeYahoo = forceYahoo || state.directPollCount % 2 === 1;
   const [m, c] = await Promise.all([
     pollDirectMayors(state.snapshot, includeYahoo),

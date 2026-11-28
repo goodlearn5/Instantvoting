@@ -234,12 +234,81 @@ export async function detectMode(apiBase = '') {
 
 export async function loadStaticBaselines() {
   const [mayorsRes, councilorsRes] = await Promise.all([
-    fetch('./data/snapshot.json', { cache: 'no-store' }),
-    fetch('./data/councilors.json', { cache: 'no-store' }),
+    fetch(`./data/snapshot.json?_=${Date.now()}`, { cache: 'no-store' }),
+    fetch(`./data/councilors.json?_=${Date.now()}`, { cache: 'no-store' }),
   ]);
   const mayors = mayorsRes.ok ? await mayorsRes.json() : null;
   const councilors = councilorsRes.ok ? await councilorsRes.json() : null;
   return { mayors, councilors };
+}
+
+function mergeVoteValue(currVal, freshVal) {
+  if (typeof freshVal !== 'number') return currVal;
+  if (typeof currVal !== 'number') return freshVal;
+  return Math.max(currVal, freshVal);
+}
+
+export function mergeStaticBaseline(current, freshStatic, type = 'mayors') {
+  if (!freshStatic) return current;
+  if (!current) return freshStatic;
+
+  const clone = structuredClone(current);
+  if (type === 'mayors') {
+    const freshCityMap = new Map((freshStatic.cities || []).map((c) => [c.id, c]));
+    for (const city of clone.cities || []) {
+      const fCity = freshCityMap.get(city.id);
+      if (!fCity) continue;
+      if (fCity.stationProgress?.total > 0) {
+        city.stationProgress = {
+          active: Math.max(city.stationProgress?.active || 0, fCity.stationProgress.active || 0),
+          total: Math.max(city.stationProgress?.total || 0, fCity.stationProgress.total || 0),
+        };
+      }
+      const fCandMap = new Map((fCity.candidates || []).map((c) => [c.normName, c]));
+      for (const cand of city.candidates || []) {
+        const fCand = fCandMap.get(cand.normName);
+        if (!fCand) continue;
+        if (fCand.elected) cand.elected = true;
+        for (const [stId, val] of Object.entries(fCand.votes || {})) {
+          cand.votes[stId] = mergeVoteValue(cand.votes[stId], val);
+        }
+        if (fCand.stationMeta?.ettoday && !cand.stationMeta?.ettoday) {
+          cand.stationMeta = { ...cand.stationMeta, ettoday: fCand.stationMeta.ettoday };
+        }
+      }
+    }
+    return clone;
+  }
+
+  const freshCityMap = new Map((freshStatic.cities || []).map((c) => [c.id, c]));
+  for (const city of clone.cities || []) {
+    const fCity = freshCityMap.get(city.id);
+    if (!fCity) continue;
+    const fDistMap = new Map((fCity.districts || []).map((d) => [d.districtNo, d]));
+    for (const dist of city.districts || []) {
+      const fDist = fDistMap.get(dist.districtNo);
+      if (!fDist) continue;
+      if (!dist.toponyms && fDist.toponyms) dist.toponyms = fDist.toponyms;
+      if (!dist.electedQuota && fDist.electedQuota) dist.electedQuota = fDist.electedQuota;
+      if (fDist.stationProgress?.total > 0) {
+        dist.stationProgress = {
+          active: Math.max(dist.stationProgress?.active || 0, fDist.stationProgress.active || 0),
+          total: Math.max(dist.stationProgress?.total || 0, fDist.stationProgress.total || 0),
+        };
+      }
+      const fCandMap = new Map((fDist.candidates || []).map((c) => [c.normName, c]));
+      for (const cand of dist.candidates || []) {
+        const fCand = fCandMap.get(cand.normName);
+        if (!fCand) continue;
+        if (fCand.elected) cand.elected = true;
+        if (fCand.womenQuota) cand.womenQuota = true;
+        for (const [stId, val] of Object.entries(fCand.votes || {})) {
+          cand.votes[stId] = mergeVoteValue(cand.votes[stId], val);
+        }
+      }
+    }
+  }
+  return clone;
 }
 
 export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
@@ -442,6 +511,8 @@ export async function pollDirectCouncilors(baselineCouncilors) {
   if (!baselineCouncilors) return null;
   const clone = structuredClone(baselineCouncilors);
   const cityById = new Map(clone.cities.map((c) => [c.id, c]));
+  const healthMap = new Map((clone.health || []).map((h) => [h.id, h]));
+  const t0 = performance.now();
 
   try {
     const reqs = [
@@ -472,7 +543,7 @@ export async function pollDirectCouncilors(baselineCouncilors) {
       if (map.size > 0) cachedDistrictToponyms = map;
     }
 
-    if (!cRes.ok) return clone;
+    if (!cRes.ok) throw new Error(`HTTP ${cRes.status}`);
     const json = await cRes.json();
     const list = json?.voteCountingList?.[0]?.data?.byDistrict || [];
 
@@ -496,6 +567,7 @@ export async function pollDirectCouncilors(baselineCouncilors) {
         const v = parseVoteInt(c.votes);
         if (cand && v !== null) {
           cand.votes.tvbs = v;
+          cand.votes.udn_cec = Math.max(cand.votes.udn_cec ?? 0, v);
           if (c.elected) cand.elected = true;
         }
       }
@@ -532,9 +604,41 @@ export async function pollDirectCouncilors(baselineCouncilors) {
       city.partySeats = Array.from(partySeatMap.values()).sort((a, b) => b.seats - a.seats);
     }
 
-    clone.updatedAt = Date.now();
+    const latencyMs = Math.round(performance.now() - t0);
+    const now = Date.now();
+    healthMap.set('tvbs_councilor', {
+      id: 'tvbs_councilor',
+      name: 'TVBS (議員・直連)',
+      status: 'ok',
+      latencyMs,
+      lastSuccessAt: now,
+      error: null,
+    });
+    healthMap.set('udn_councilor', {
+      id: 'udn_councilor',
+      name: '中選會 (官方同步・直連)',
+      status: 'ok',
+      latencyMs,
+      lastSuccessAt: now,
+      error: null,
+    });
+    const setnHealth = healthMap.get('setn_councilor');
+    if (setnHealth) {
+      healthMap.set('setn_councilor', {
+        ...setnHealth,
+        name: '三立新聞網 (快照基準)',
+      });
+    }
+
+    clone.health = Array.from(healthMap.values());
+    clone.updatedAt = now;
     return clone;
-  } catch {
+  } catch (e) {
+    const prevTvbs = healthMap.get('tvbs_councilor');
+    if (prevTvbs) {
+      healthMap.set('tvbs_councilor', { ...prevTvbs, status: 'stale', error: e.message });
+    }
+    clone.health = Array.from(healthMap.values());
     return clone;
   }
 }
