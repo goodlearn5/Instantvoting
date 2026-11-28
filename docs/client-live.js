@@ -1,26 +1,26 @@
 const CITY_META = [
-  { id: 'taipei', name: '台北市', districtId: '63000', ltnId: 2 },
-  { id: 'new-taipei', name: '新北市', districtId: '65000', ltnId: 3 },
-  { id: 'taoyuan', name: '桃園市', districtId: '68000', ltnId: 4 },
-  { id: 'taichung', name: '台中市', districtId: '66000', ltnId: 5 },
-  { id: 'tainan', name: '台南市', districtId: '67000', ltnId: 6 },
-  { id: 'kaohsiung', name: '高雄市', districtId: '64000', ltnId: 7 },
-  { id: 'keelung', name: '基隆市', districtId: '10017', ltnId: 21 },
-  { id: 'hsinchu-city', name: '新竹市', districtId: '10018', ltnId: 22 },
-  { id: 'hsinchu-county', name: '新竹縣', districtId: '10004', ltnId: 10 },
-  { id: 'miaoli', name: '苗栗縣', districtId: '10005', ltnId: 11 },
-  { id: 'yilan', name: '宜蘭縣', districtId: '10002', ltnId: 17 },
-  { id: 'changhua', name: '彰化縣', districtId: '10007', ltnId: 12 },
-  { id: 'nantou', name: '南投縣', districtId: '10008', ltnId: 13 },
-  { id: 'yunlin', name: '雲林縣', districtId: '10009', ltnId: 14 },
-  { id: 'chiayi-city', name: '嘉義市', districtId: '10020', ltnId: 23 },
-  { id: 'chiayi-county', name: '嘉義縣', districtId: '10010', ltnId: 15 },
-  { id: 'pingtung', name: '屏東縣', districtId: '10013', ltnId: 16 },
-  { id: 'hualien', name: '花蓮縣', districtId: '10015', ltnId: 18 },
-  { id: 'taitung', name: '台東縣', districtId: '10014', ltnId: 19 },
-  { id: 'penghu', name: '澎湖縣', districtId: '10016', ltnId: 20 },
-  { id: 'kinmen', name: '金門縣', districtId: '09020', ltnId: 24 },
-  { id: 'lienchiang', name: '連江縣', districtId: '09007', ltnId: 25 },
+  { id: 'taipei', name: '台北市', districtId: '63000', ltnId: 2, udnCode: 'tpc' },
+  { id: 'new-taipei', name: '新北市', districtId: '65000', ltnId: 3, udnCode: 'ntpc' },
+  { id: 'taoyuan', name: '桃園市', districtId: '68000', ltnId: 4, udnCode: 'tyh' },
+  { id: 'taichung', name: '台中市', districtId: '66000', ltnId: 5, udnCode: 'tcc' },
+  { id: 'tainan', name: '台南市', districtId: '67000', ltnId: 6, udnCode: 'tnh' },
+  { id: 'kaohsiung', name: '高雄市', districtId: '64000', ltnId: 7, udnCode: 'khc' },
+  { id: 'keelung', name: '基隆市', districtId: '10017', ltnId: 21, udnCode: 'klc' },
+  { id: 'hsinchu-city', name: '新竹市', districtId: '10018', ltnId: 22, udnCode: 'hct' },
+  { id: 'hsinchu-county', name: '新竹縣', districtId: '10004', ltnId: 10, udnCode: 'hch' },
+  { id: 'miaoli', name: '苗栗縣', districtId: '10005', ltnId: 11, udnCode: 'mlh' },
+  { id: 'yilan', name: '宜蘭縣', districtId: '10002', ltnId: 17, udnCode: 'ilh' },
+  { id: 'changhua', name: '彰化縣', districtId: '10007', ltnId: 12, udnCode: 'chh' },
+  { id: 'nantou', name: '南投縣', districtId: '10008', ltnId: 13, udnCode: 'ntc' },
+  { id: 'yunlin', name: '雲林縣', districtId: '10009', ltnId: 14, udnCode: 'ylh' },
+  { id: 'chiayi-city', name: '嘉義市', districtId: '10020', ltnId: 23, udnCode: 'cic' },
+  { id: 'chiayi-county', name: '嘉義縣', districtId: '10010', ltnId: 15, udnCode: 'cih' },
+  { id: 'pingtung', name: '屏東縣', districtId: '10013', ltnId: 16, udnCode: 'pth' },
+  { id: 'hualien', name: '花蓮縣', districtId: '10015', ltnId: 18, udnCode: 'hlh' },
+  { id: 'taitung', name: '台東縣', districtId: '10014', ltnId: 19, udnCode: 'tth' },
+  { id: 'penghu', name: '澎湖縣', districtId: '10016', ltnId: 20, udnCode: 'phc' },
+  { id: 'kinmen', name: '金門縣', districtId: '09020', ltnId: 24, udnCode: 'kmc' },
+  { id: 'lienchiang', name: '連江縣', districtId: '09007', ltnId: 25, udnCode: 'lcc' },
 ];
 
 const YAHOO_CHART_IDS = [
@@ -330,7 +330,18 @@ export function mergeStaticBaseline(current, freshStatic, type = 'mayors') {
   return clone;
 }
 
-export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
+function buildProxyUrl(proxyBase, targetUrl) {
+  const base = String(proxyBase || '').trim().replace(/\/$/, '');
+  if (!base) return null;
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}url=${encodeURIComponent(targetUrl)}`;
+}
+
+export async function pollDirectMayors(
+  baselineSnapshot,
+  includeYahoo = false,
+  proxyUrl = ''
+) {
   if (!baselineSnapshot) return null;
   const clone = structuredClone(baselineSnapshot);
   const candCityMap = new Map();
@@ -526,6 +537,66 @@ export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
     );
   }
 
+  // 4. Optional CORS Proxy -> UDN votecounting_first (live stationProgress + EBC/CTS/CEC)
+  if (proxyUrl) {
+    jobs.push(
+      (async () => {
+        const t0 = performance.now();
+        try {
+          const proxied = buildProxyUrl(
+            proxyUrl,
+            `https://udn.com/vote2026/api/votecounting_first?_=${Date.now()}`
+          );
+          const res = await fetch(proxied, { signal: AbortSignal.timeout(6000) });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (!text.trim()) return;
+          const json = JSON.parse(text);
+          const sourceMap = { 東森: 'ebc', 華視: 'cts', 中選會: 'cec' };
+          for (const entry of Object.values(json || {})) {
+            if (!entry || typeof entry !== 'object') continue;
+            const cityMeta = resolveCity(entry.city);
+            if (!cityMeta) continue;
+            const targetCity = cityById.get(cityMeta.id);
+            if (!targetCity) continue;
+            if (entry.station && typeof entry.station === 'object') {
+              const total = Math.max(targetCity.stationProgress?.total || 0, Number(entry.station.total) || 0);
+              const activeRaw = Number(entry.station.active) || 0;
+              const active = total > 0 ? Math.min(total, Math.max(targetCity.stationProgress?.active || 0, activeRaw)) : activeRaw;
+              targetCity.stationProgress = { active, total };
+            }
+            for (const cand of entry.candidate || []) {
+              const target = findCand(cityMeta.id, cand.name);
+              if (!target) continue;
+              if (cand.stamp_elected || cand.stamp_own) target.elected = true;
+              for (const item of cand.list || []) {
+                const stKey = sourceMap[String(item.source || '').trim()];
+                const v = parseVoteInt(item.votes);
+                if (stKey && v !== null) target.votes[stKey] = v;
+              }
+            }
+          }
+          clone.stationProgressLive = true;
+          clone.stationProgressUpdatedAt = Date.now();
+          healthMap.set('udn', {
+            id: 'udn',
+            name: '聯合報 (代理直連)',
+            status: 'ok',
+            latencyMs: Math.round(performance.now() - t0),
+            lastSuccessAt: Date.now(),
+            error: null,
+          });
+        } catch (e) {
+          healthMap.set('udn', {
+            ...(healthMap.get('udn') || { id: 'udn', name: '聯合報' }),
+            status: 'stale',
+            error: e.message,
+          });
+        }
+      })()
+    );
+  }
+
   await Promise.all(jobs);
 
   for (const city of clone.cities) {
@@ -551,7 +622,11 @@ export async function pollDirectMayors(baselineSnapshot, includeYahoo = false) {
   return clone;
 }
 
-export async function pollDirectCouncilors(baselineCouncilors) {
+export async function pollDirectCouncilors(
+  baselineCouncilors,
+  proxyUrl = '',
+  focusCityIds = []
+) {
   if (!baselineCouncilors) return null;
   const clone = structuredClone(baselineCouncilors);
   const cityById = new Map(clone.cities.map((c) => [c.id, c]));
@@ -619,6 +694,51 @@ export async function pollDirectCouncilors(baselineCouncilors) {
       }
     }
 
+    let udnProxyOk = 0;
+    if (proxyUrl) {
+      const targets = (focusCityIds.length ? focusCityIds : ['taipei', 'new-taipei', 'taoyuan', 'taichung', 'tainan', 'kaohsiung'])
+        .map((id) => CITY_META.find((m) => m.id === id))
+        .filter(Boolean);
+      await mapLimit(targets, 4, async (meta) => {
+        try {
+          const proxied = buildProxyUrl(
+            proxyUrl,
+            `https://udn.com/vote2026/api/votecounting_member?city=${meta.udnCode}&_=${Date.now()}`
+          );
+          const r = await fetch(proxied, { signal: AbortSignal.timeout(7000) });
+          if (!r.ok) return;
+          const text = await r.text();
+          if (!text.trim()) return;
+          const uJson = JSON.parse(text);
+          if (!Array.isArray(uJson?.area_list)) return;
+          udnProxyOk++;
+          const city = cityById.get(meta.id);
+          if (!city) return;
+          for (const area of uJson.area_list) {
+            const dNo = parseDistrictNo(area.name) || parseDistrictNo(area.code);
+            const targetDist = city.districts.find((d) => d.districtNo === dNo);
+            if (!targetDist) continue;
+            if (area.station) {
+              const total = Math.max(targetDist.stationProgress?.total || 0, Number(area.station.total) || 0);
+              const active = total > 0 ? Math.min(total, Math.max(targetDist.stationProgress?.active || 0, Number(area.station.active) || 0)) : Number(area.station.active) || 0;
+              targetDist.stationProgress = { active, total };
+            }
+            for (const uc of area.candidates || []) {
+              const cand = targetDist.candidates.find((x) => x.normName === normCand(uc.name));
+              const v = parseVoteInt(uc.votes);
+              if (cand && v !== null) {
+                cand.votes.udn_cec = Math.max(cand.votes.udn_cec ?? 0, v);
+                if (uc.stamp_elected) cand.elected = true;
+                if (uc.stamp_she) cand.womenQuota = true;
+              }
+            }
+          }
+        } catch {
+          // Ignore single city proxy failure
+        }
+      });
+    }
+
     for (const city of clone.cities) {
       const partySeatMap = new Map();
       for (const dist of city.districts) {
@@ -678,10 +798,24 @@ export async function pollDirectCouncilors(baselineCouncilors) {
 
     clone.health = Array.from(healthMap.values());
     clone.snapshotUpdatedAt = clone.snapshotUpdatedAt || baselineCouncilors.updatedAt;
-    clone.stationProgressUpdatedAt =
-      clone.stationProgressUpdatedAt ||
-      baselineCouncilors.stationProgressUpdatedAt ||
-      baselineCouncilors.updatedAt;
+    if (udnProxyOk > 0) {
+      clone.stationProgressLive = true;
+      clone.stationProgressUpdatedAt = now;
+      healthMap.set('udn_councilor', {
+        id: 'udn_councilor',
+        name: '聯合報/中選會 (代理直連)',
+        status: 'ok',
+        latencyMs,
+        lastSuccessAt: now,
+        error: null,
+      });
+      clone.health = Array.from(healthMap.values());
+    } else {
+      clone.stationProgressUpdatedAt =
+        clone.stationProgressUpdatedAt ||
+        baselineCouncilors.stationProgressUpdatedAt ||
+        baselineCouncilors.updatedAt;
+    }
     clone.updatedAt = now;
     return clone;
   } catch (e) {

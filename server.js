@@ -20,9 +20,16 @@ const MIME_TYPES = {
 const aggregator = new ElectionAggregator();
 aggregator.start();
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
+    ...CORS_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
   });
@@ -55,6 +62,12 @@ async function serveStatic(reqPath, res) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://localhost:${PORT}`);
   const pathname = url.pathname;
+
+  if (req.method === 'OPTIONS' && pathname.startsWith('/api/')) {
+    res.writeHead(204, CORS_HEADERS);
+    res.end();
+    return;
+  }
 
   if (pathname === '/api/votes' && req.method === 'GET') {
     if (!aggregator.snapshot) {
@@ -118,6 +131,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/stream' && req.method === 'GET') {
     res.writeHead(200, {
+      ...CORS_HEADERS,
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',

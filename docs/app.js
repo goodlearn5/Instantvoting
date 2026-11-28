@@ -91,6 +91,7 @@ const state = {
   isDragging: false,
   dragSourceUid: null,
   pickersInitialized: false,
+  proxyUrl: localStorage.getItem('election2026_proxy_url') || '',
 };
 
 const els = {
@@ -98,6 +99,7 @@ const els = {
   sseStatus: document.getElementById('sseStatus'),
   sseText: document.getElementById('sseText'),
   lastUpdateText: document.getElementById('lastUpdateText'),
+  connSettingsBtn: document.getElementById('connSettingsBtn'),
   togglePauseBtn: document.getElementById('togglePauseBtn'),
   refreshNowBtn: document.getElementById('refreshNowBtn'),
   healthBar: document.getElementById('healthBar'),
@@ -209,22 +211,33 @@ function getMetricValue(cand, metric) {
   return cand.votes[metric] ?? -1;
 }
 
-function formatStationProgress(prog, castedVotes, totalMedianVotes, mode, snapshotTs) {
+function formatStationProgress(
+  prog,
+  castedVotes,
+  totalMedianVotes,
+  mode,
+  snapshotTs,
+  stationProgressLive = false
+) {
   const votesCount = castedVotes > 0 ? castedVotes : totalMedianVotes;
   const votesTag = votesCount > 0 ? `已開 ${fmtNum(votesCount)} 票` : '等待開票';
 
   if (prog?.total > 0 && (prog.active > 0 || totalMedianVotes === 0)) {
     const active = Math.min(prog.total, prog.active || 0);
     const pct = Math.min(100, Math.round((active / prog.total) * 100));
-    const snapTag =
-      mode === 'static' && snapshotTs
-        ? `<span class="snapshot-note" title="投開票所數無CORS，依靜態快照更新">所數快照 ${fmtTime(snapshotTs).slice(0, 5)}</span>`
+    const showSnapTag = mode === 'static' && !stationProgressLive && snapshotTs;
+    const snapTag = showSnapTag
+      ? `<span class="snapshot-note" title="投開票所數來源無CORS，請在「連線設定」填後端或代理網址即可即時更新">所數快照 ${fmtTime(snapshotTs).slice(0, 5)}</span>`
+      : '';
+    const liveVotesNote =
+      showSnapTag && votesCount > 0
+        ? `<span class="snapshot-note">${votesTag}</span>`
         : '';
     return `
       <span class="st-prog-wrap">
         <span class="mono">投開票所 ${fmtNum(active)} / ${fmtNum(prog.total)} (${pct}%)</span>
         <span class="st-prog-bar"><span class="st-prog-fill" style="width:${pct}%"></span></span>
-        ${snapTag}
+        ${snapTag}${liveVotesNote}
       </span>
     `;
   }
@@ -639,7 +652,8 @@ function renderMayors() {
         city.castedVotes,
         city.totalMedianVotes,
         state.mode,
-        snap.stationProgressUpdatedAt || snap.snapshotUpdatedAt
+        snap.stationProgressUpdatedAt || snap.snapshotUpdatedAt,
+        Boolean(snap.stationProgressLive)
       );
 
       const drawerOpen = state.openDrawers.has(city.id);
@@ -882,7 +896,8 @@ function renderCouncilors() {
         dist.castedVotes,
         dist.totalMedianVotes,
         state.mode,
-        cSnap.stationProgressUpdatedAt || cSnap.snapshotUpdatedAt
+        cSnap.stationProgressUpdatedAt || cSnap.snapshotUpdatedAt,
+        Boolean(cSnap.stationProgressLive)
       );
 
       const rowsHtml = sorted
@@ -1129,7 +1144,8 @@ function renderCustomBoard() {
           city.castedVotes,
           city.totalMedianVotes,
           state.mode,
-          snap.stationProgressUpdatedAt || snap.snapshotUpdatedAt
+          snap.stationProgressUpdatedAt || snap.snapshotUpdatedAt,
+          Boolean(snap.stationProgressLive)
         );
 
         const rowsHtml = visibleCands
@@ -1218,7 +1234,8 @@ function renderCustomBoard() {
         dist.castedVotes,
         dist.totalMedianVotes,
         state.mode,
-        cSnap.stationProgressUpdatedAt || cSnap.snapshotUpdatedAt
+        cSnap.stationProgressUpdatedAt || cSnap.snapshotUpdatedAt,
+        Boolean(cSnap.stationProgressLive)
       );
 
       const rowsHtml = visibleCands
@@ -1421,9 +1438,13 @@ async function runDirectPoll(forceYahoo = false) {
     }
   }
   const includeYahoo = forceYahoo || state.directPollCount % 2 === 1;
+  const focusCities = new Set(
+    state.customBoard.items.filter((x) => x.type === 'councilor').map((x) => x.cityId)
+  );
+  if (state.selectedCouncilorCity) focusCities.add(state.selectedCouncilorCity);
   const [m, c] = await Promise.all([
-    pollDirectMayors(state.snapshot, includeYahoo),
-    pollDirectCouncilors(state.councilorSnapshot),
+    pollDirectMayors(state.snapshot, includeYahoo, state.proxyUrl),
+    pollDirectCouncilors(state.councilorSnapshot, state.proxyUrl, Array.from(focusCities)),
   ]);
   state.sseStatus = 'live';
   if (m) state.snapshot = m;
@@ -1784,6 +1805,30 @@ els.activeDistrictsOnlyToggle.addEventListener('change', (e) => {
   renderCouncilors();
 });
 
+els.connSettingsBtn.addEventListener('click', () => {
+  const savedApi = localStorage.getItem('election2026_api_url') || '';
+  const savedProxy = state.proxyUrl || '';
+  const choice = window.prompt(
+    '輸入遠端後端 API 網址（如 http://localhost:3888 或 Cloudflare Tunnel），或輸入 proxy:https://你的worker.workers.dev。\n留空並確定可重設為預設值：',
+    savedProxy ? `proxy:${savedProxy}` : savedApi
+  );
+  if (choice === null) return;
+  const trimmed = choice.trim();
+  if (!trimmed) {
+    localStorage.removeItem('election2026_api_url');
+    localStorage.removeItem('election2026_proxy_url');
+    window.location.reload();
+    return;
+  }
+  if (trimmed.startsWith('proxy:')) {
+    localStorage.removeItem('election2026_api_url');
+    localStorage.setItem('election2026_proxy_url', trimmed.slice('proxy:'.length).trim());
+  } else {
+    localStorage.setItem('election2026_api_url', trimmed);
+  }
+  window.location.reload();
+});
+
 els.togglePauseBtn.addEventListener('click', () => {
   state.paused = !state.paused;
   els.togglePauseBtn.textContent = state.paused ? '恢復自動更新' : '暫停自動更新';
@@ -1815,7 +1860,12 @@ async function boot() {
   els.tabCustom.classList.toggle('active', state.activeView === 'custom');
 
   const params = new URLSearchParams(window.location.search);
-  const customApi = params.get('api') || '';
+  const customApi = params.get('api') || localStorage.getItem('election2026_api_url') || '';
+  const customProxy = params.get('proxy') || '';
+  if (customProxy) {
+    state.proxyUrl = customProxy;
+    localStorage.setItem('election2026_proxy_url', customProxy);
+  }
   const detected = await detectMode(customApi);
   state.mode = detected.mode;
   state.apiBase = detected.apiBase;
