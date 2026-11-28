@@ -1,0 +1,10 @@
+{
+  "name": "taiwan-election-2026-realtime",
+  "version": "1.1.0",
+  "description": "2026 九合一選舉（縣市長＋縣市議員）多新聞台即時開票整合戰情系統",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "build:data": "node scripts/build-snapshot.js"
+  }
+}

@@ -1,0 +1,4881 @@
+{
+  "updatedAt": 1795857054002,
+  "stations": [
+    {
+      "id": "cec",
+      "name": "中選會",
+      "color": "#f59e0b",
+      "official": true,
+      "defaultVisible": true
+    },
+    {
+      "id": "tvbs",
+      "name": "TVBS",
+      "color": "#3b82f6",
+      "official": false,
+      "defaultVisible": true
+    },
+    {
+      "id": "setn",
+      "name": "三立",
+      "color": "#10b981",
+      "official": false,
+      "defaultVisible": true
+    },
+    {
+      "id": "ebc",
+      "name": "東森",
+      "color": "#ef4444",
+      "official": false,
+      "defaultVisible": true
+    },
+    {
+      "id": "cts",
+      "name": "華視",
+      "color": "#8b5cf6",
+      "official": false,
+      "defaultVisible": true
+    },
+    {
+      "id": "ettoday",
+      "name": "ETtoday",
+      "color": "#f97316",
+      "official": false,
+      "defaultVisible": true
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo奇摩",
+      "color": "#c084fc",
+      "official": false,
+      "defaultVisible": true
+    }
+  ],
+  "health": [
+    {
+      "id": "tvbs",
+      "name": "TVBS",
+      "status": "ok",
+      "latencyMs": 171,
+      "lastSuccessAt": 1795857052570,
+      "lastAttemptAt": 1795857052399,
+      "error": null
+    },
+    {
+      "id": "udn",
+      "name": "聯合報 (東森/華視/中選會)",
+      "status": "ok",
+      "latencyMs": 153,
+      "lastSuccessAt": 1795857052618,
+      "lastAttemptAt": 1795857052465,
+      "error": null
+    },
+    {
+      "id": "setn",
+      "name": "三立新聞網",
+      "status": "ok",
+      "latencyMs": 149,
+      "lastSuccessAt": 1795857052617,
+      "lastAttemptAt": 1795857052468,
+      "error": null
+    },
+    {
+      "id": "ettoday",
+      "name": "ETtoday",
+      "status": "ok",
+      "latencyMs": 124,
+      "lastSuccessAt": 1795857052596,
+      "lastAttemptAt": 1795857052472,
+      "error": null
+    },
+    {
+      "id": "ltn",
+      "name": "自由時報 (中選會/交叉校對)",
+      "status": "ok",
+      "latencyMs": 892,
+      "lastSuccessAt": 1795857053512,
+      "lastAttemptAt": 1795857052620,
+      "error": null
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo奇摩",
+      "status": "ok",
+      "latencyMs": 1378,
+      "lastSuccessAt": 1795857054001,
+      "lastAttemptAt": 1795857052623,
+      "error": null
+    }
+  ],
+  "cities": [
+    {
+      "id": "taipei",
+      "name": "台北市",
+      "group": "六都",
+      "districtId": "63000",
+      "stationProgress": {
+        "active": 1,
+        "total": 1790
+      },
+      "totalMedianVotes": 578760,
+      "leader": {
+        "number": 5,
+        "name": "蔣萬安",
+        "normName": "蔣萬安",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 154,
+          "tvbs": 285227,
+          "setn": 359229,
+          "ebc": 357721,
+          "cts": 86224,
+          "ettoday": 362334,
+          "yahoo": 313348,
+          "nexttv": null
+        },
+        "stationMeta": {
+          "ettoday": "東森"
+        },
+        "stats": {
+          "median": 313348,
+          "mean": 252034,
+          "min": 154,
+          "max": 362334,
+          "spread": 362180,
+          "minStation": "中選會",
+          "maxStation": "ETtoday",
+          "reportingCount": 7,
+          "delta": -44373,
+          "stationDeltas": {
+            "cec": 154,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 5,
+          "name": "蔣萬安",
+          "normName": "蔣萬安",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 154,
+            "tvbs": 285227,
+            "setn": 359229,
+            "ebc": 357721,
+            "cts": 86224,
+            "ettoday": 362334,
+            "yahoo": 313348,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 313348,
+            "mean": 252034,
+            "min": 154,
+            "max": 362334,
+            "spread": 362180,
+            "minStation": "中選會",
+            "maxStation": "ETtoday",
+            "reportingCount": 7,
+            "delta": -44373,
+            "stationDeltas": {
+              "cec": 154,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "沈伯洋",
+          "normName": "沈伯洋",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 286,
+            "tvbs": 243737,
+            "setn": 330113,
+            "ebc": 302002,
+            "cts": 73164,
+            "ettoday": 313321,
+            "yahoo": 265063,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 265063,
+            "mean": 218241,
+            "min": 286,
+            "max": 330113,
+            "spread": 329827,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 7,
+            "delta": -36939,
+            "stationDeltas": {
+              "cec": 286,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 6,
+          "name": "唐新民",
+          "normName": "唐新民",
+          "party": {
+            "label": "三勢團結促進聯盟",
+            "code": "OTH",
+            "color": "#a1a1aa"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 124,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 124,
+            "mean": 124,
+            "min": 124,
+            "max": 124,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "郭璽",
+          "normName": "郭璽",
+          "party": {
+            "label": "台灣麻將最大黨",
+            "code": "OTH",
+            "color": "#a1a1aa"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 116,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 116,
+            "mean": 116,
+            "min": 116,
+            "max": 116,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "蕭文乾",
+          "normName": "蕭文乾",
+          "party": {
+            "label": "臺灣SoR無法黨",
+            "code": "OTH",
+            "color": "#a1a1aa"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 59,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 59,
+            "mean": 59,
+            "min": 59,
+            "max": 59,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "林志成",
+          "normName": "林志成",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 50,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 50,
+            "mean": 50,
+            "min": 50,
+            "max": 50,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-taipei",
+      "name": "新北市",
+      "group": "六都",
+      "districtId": "65000",
+      "stationProgress": {
+        "active": 13,
+        "total": 2728
+      },
+      "totalMedianVotes": 983562,
+      "leader": {
+        "number": 3,
+        "name": "李四川",
+        "normName": "李四川",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 1201,
+          "tvbs": 380229,
+          "setn": 503001,
+          "ebc": 518213,
+          "cts": 102792,
+          "ettoday": 507124,
+          "yahoo": 502960,
+          "nexttv": null
+        },
+        "stationMeta": {
+          "ettoday": "東森"
+        },
+        "stats": {
+          "median": 502960,
+          "mean": 359360,
+          "min": 1201,
+          "max": 518213,
+          "spread": 517012,
+          "minStation": "中選會",
+          "maxStation": "東森",
+          "reportingCount": 7,
+          "delta": 61345,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 3,
+          "name": "李四川",
+          "normName": "李四川",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1201,
+            "tvbs": 380229,
+            "setn": 503001,
+            "ebc": 518213,
+            "cts": 102792,
+            "ettoday": 507124,
+            "yahoo": 502960,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 502960,
+            "mean": 359360,
+            "min": 1201,
+            "max": 518213,
+            "spread": 517012,
+            "minStation": "中選會",
+            "maxStation": "東森",
+            "reportingCount": 7,
+            "delta": 61345,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "蘇巧慧",
+          "normName": "蘇巧慧",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1150,
+            "tvbs": 360348,
+            "setn": 494531,
+            "ebc": 503394,
+            "cts": 96842,
+            "ettoday": 496003,
+            "yahoo": 480585,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 480585,
+            "mean": 347550,
+            "min": 1150,
+            "max": 503394,
+            "spread": 502244,
+            "minStation": "中選會",
+            "maxStation": "東森",
+            "reportingCount": 7,
+            "delta": 53145,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "蘇輝湟",
+          "normName": "蘇輝湟",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 17,
+            "tvbs": 17,
+            "setn": 418,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 17,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 17,
+            "mean": 117,
+            "min": 17,
+            "max": 418,
+            "spread": 401,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "taoyuan",
+      "name": "桃園市",
+      "group": "六都",
+      "districtId": "68000",
+      "stationProgress": {
+        "active": 0,
+        "total": 1479
+      },
+      "totalMedianVotes": 440640,
+      "leader": {
+        "number": 2,
+        "name": "張善政",
+        "normName": "張善政",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 196197,
+          "setn": 249339,
+          "ebc": 249822,
+          "cts": 49240,
+          "ettoday": 249731,
+          "yahoo": 242464,
+          "nexttv": null
+        },
+        "stationMeta": {
+          "ettoday": "東森"
+        },
+        "stats": {
+          "median": 245902,
+          "mean": 206132,
+          "min": 49240,
+          "max": 249822,
+          "spread": 200582,
+          "minStation": "華視",
+          "maxStation": "東森",
+          "reportingCount": 6,
+          "delta": -3437,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 2,
+          "name": "張善政",
+          "normName": "張善政",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 196197,
+            "setn": 249339,
+            "ebc": 249822,
+            "cts": 49240,
+            "ettoday": 249731,
+            "yahoo": 242464,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 245902,
+            "mean": 206132,
+            "min": 49240,
+            "max": 249822,
+            "spread": 200582,
+            "minStation": "華視",
+            "maxStation": "東森",
+            "reportingCount": 6,
+            "delta": -3437,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "黃世杰",
+          "normName": "黃世杰",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 154899,
+            "setn": 197472,
+            "ebc": 197822,
+            "cts": 39495,
+            "ettoday": 197781,
+            "yahoo": 192003,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 194738,
+            "mean": 163245,
+            "min": 39495,
+            "max": 197822,
+            "spread": 158327,
+            "minStation": "華視",
+            "maxStation": "東森",
+            "reportingCount": 6,
+            "delta": -2734,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "taichung",
+      "name": "台中市",
+      "group": "六都",
+      "districtId": "66000",
+      "stationProgress": {
+        "active": 1,
+        "total": 1980
+      },
+      "totalMedianVotes": 571028,
+      "leader": {
+        "number": 1,
+        "name": "何欣純",
+        "normName": "何欣純",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 46,
+          "tvbs": 290864,
+          "setn": 316557,
+          "ebc": 329098,
+          "cts": 61679,
+          "ettoday": 329098,
+          "yahoo": 295472,
+          "nexttv": null
+        },
+        "stationMeta": {
+          "ettoday": "東森"
+        },
+        "stats": {
+          "median": 295472,
+          "mean": 231831,
+          "min": 46,
+          "max": 329098,
+          "spread": 329052,
+          "minStation": "中選會",
+          "maxStation": "ETtoday",
+          "reportingCount": 7,
+          "delta": -8239,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "何欣純",
+          "normName": "何欣純",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 46,
+            "tvbs": 290864,
+            "setn": 316557,
+            "ebc": 329098,
+            "cts": 61679,
+            "ettoday": 329098,
+            "yahoo": 295472,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 295472,
+            "mean": 231831,
+            "min": 46,
+            "max": 329098,
+            "spread": 329052,
+            "minStation": "中選會",
+            "maxStation": "ETtoday",
+            "reportingCount": 7,
+            "delta": -8239,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "江啟臣",
+          "normName": "江啓臣",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 85,
+            "tvbs": 273521,
+            "setn": 308743,
+            "ebc": 318723,
+            "cts": 58878,
+            "ettoday": 318723,
+            "yahoo": 275555,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 275555,
+            "mean": 222033,
+            "min": 85,
+            "max": 318723,
+            "spread": 318638,
+            "minStation": "中選會",
+            "maxStation": "ETtoday",
+            "reportingCount": 7,
+            "delta": -15577,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "洪麗華",
+          "normName": "洪麗華",
+          "party": {
+            "label": "司法正義黨",
+            "code": "OTH",
+            "color": "#a1a1aa"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1,
+            "tvbs": 1,
+            "setn": 798,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 1,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 1,
+            "mean": 200,
+            "min": 1,
+            "max": 798,
+            "spread": 797,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tainan",
+      "name": "台南市",
+      "group": "六都",
+      "districtId": "67000",
+      "stationProgress": {
+        "active": 16,
+        "total": 1563
+      },
+      "totalMedianVotes": 337984,
+      "leader": {
+        "number": 3,
+        "name": "陳亭妃",
+        "normName": "陳亭妃",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 1467,
+          "tvbs": 151150,
+          "setn": 192620,
+          "ebc": 202834,
+          "cts": 45164,
+          "ettoday": 200812,
+          "yahoo": 177919,
+          "nexttv": null
+        },
+        "stationMeta": {
+          "ettoday": "東森"
+        },
+        "stats": {
+          "median": 177919,
+          "mean": 138852,
+          "min": 1467,
+          "max": 202834,
+          "spread": 201367,
+          "minStation": "中選會",
+          "maxStation": "東森",
+          "reportingCount": 7,
+          "delta": 6034,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 3,
+          "name": "陳亭妃",
+          "normName": "陳亭妃",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1467,
+            "tvbs": 151150,
+            "setn": 192620,
+            "ebc": 202834,
+            "cts": 45164,
+            "ettoday": 200812,
+            "yahoo": 177919,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 177919,
+            "mean": 138852,
+            "min": 1467,
+            "max": 202834,
+            "spread": 201367,
+            "minStation": "中選會",
+            "maxStation": "東森",
+            "reportingCount": 7,
+            "delta": 6034,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "謝龍介",
+          "normName": "謝龍介",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1061,
+            "tvbs": 132890,
+            "setn": 174203,
+            "ebc": 181551,
+            "cts": 39238,
+            "ettoday": 181321,
+            "yahoo": 160008,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 160008,
+            "mean": 124325,
+            "min": 1061,
+            "max": 181551,
+            "spread": 180490,
+            "minStation": "中選會",
+            "maxStation": "東森",
+            "reportingCount": 7,
+            "delta": 6461,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "葉人文",
+          "normName": "葉人文",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 40,
+            "tvbs": 41,
+            "setn": 940,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 40,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 41,
+            "mean": 265,
+            "min": 40,
+            "max": 940,
+            "spread": 900,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "蕭燐洪",
+          "normName": "蕭燐洪",
+          "party": {
+            "label": "臺灣SoR無法黨",
+            "code": "OTH",
+            "color": "#a1a1aa"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 15,
+            "tvbs": 16,
+            "setn": 189,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 15,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 16,
+            "mean": 59,
+            "min": 15,
+            "max": 189,
+            "spread": 174,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kaohsiung",
+      "name": "高雄市",
+      "group": "六都",
+      "districtId": "64000",
+      "stationProgress": {
+        "active": 7,
+        "total": 2089
+      },
+      "totalMedianVotes": 561332,
+      "leader": {
+        "number": 5,
+        "name": "賴瑞隆",
+        "normName": "賴瑞隆",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 1467,
+          "tvbs": 284889,
+          "setn": 320757,
+          "ebc": 322312,
+          "cts": 69619,
+          "ettoday": 322598,
+          "yahoo": 301044,
+          "nexttv": null
+        },
+        "stationMeta": {
+          "ettoday": "東森"
+        },
+        "stats": {
+          "median": 301044,
+          "mean": 231812,
+          "min": 1467,
+          "max": 322598,
+          "spread": 321131,
+          "minStation": "中選會",
+          "maxStation": "ETtoday",
+          "reportingCount": 7,
+          "delta": -1779,
+          "stationDeltas": {
+            "cec": 555,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 5,
+          "name": "賴瑞隆",
+          "normName": "賴瑞隆",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1467,
+            "tvbs": 284889,
+            "setn": 320757,
+            "ebc": 322312,
+            "cts": 69619,
+            "ettoday": 322598,
+            "yahoo": 301044,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 301044,
+            "mean": 231812,
+            "min": 1467,
+            "max": 322598,
+            "spread": 321131,
+            "minStation": "中選會",
+            "maxStation": "ETtoday",
+            "reportingCount": 7,
+            "delta": -1779,
+            "stationDeltas": {
+              "cec": 555,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "柯志恩",
+          "normName": "柯志恩",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1144,
+            "tvbs": 249965,
+            "setn": 280037,
+            "ebc": 284519,
+            "cts": 58446,
+            "ettoday": 284902,
+            "yahoo": 260245,
+            "nexttv": null
+          },
+          "stationMeta": {
+            "ettoday": "東森"
+          },
+          "stats": {
+            "median": 260245,
+            "mean": 202751,
+            "min": 1144,
+            "max": 284902,
+            "spread": 283758,
+            "minStation": "中選會",
+            "maxStation": "ETtoday",
+            "reportingCount": 7,
+            "delta": -4756,
+            "stationDeltas": {
+              "cec": 388,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "張靜",
+          "normName": "張靜",
+          "party": {
+            "label": "司法改革黨",
+            "code": "OTH",
+            "color": "#a1a1aa"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 18,
+            "tvbs": 18,
+            "setn": 150,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 18,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 18,
+            "mean": 51,
+            "min": 18,
+            "max": 150,
+            "spread": 132,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "王肇民",
+          "normName": "王肇民",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 13,
+            "tvbs": 13,
+            "setn": 125,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 13,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 13,
+            "mean": 41,
+            "min": 13,
+            "max": 125,
+            "spread": 112,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "洪方隆",
+          "normName": "洪方隆",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 12,
+            "tvbs": 12,
+            "setn": 151,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 12,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 12,
+            "mean": 47,
+            "min": 12,
+            "max": 151,
+            "spread": 139,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "keelung",
+      "name": "基隆市",
+      "group": "北部",
+      "districtId": "10017",
+      "stationProgress": {
+        "active": 0,
+        "total": 288
+      },
+      "totalMedianVotes": 48027,
+      "leader": {
+        "number": 1,
+        "name": "童子瑋",
+        "normName": "童子瑋",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 24582,
+          "setn": 27502,
+          "ebc": 24681,
+          "cts": 9035,
+          "ettoday": 0,
+          "yahoo": 21803,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 24582,
+          "mean": 21521,
+          "min": 9035,
+          "max": 27502,
+          "spread": 18467,
+          "minStation": "華視",
+          "maxStation": "三立",
+          "reportingCount": 5,
+          "delta": -50,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "童子瑋",
+          "normName": "童子瑋",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 24582,
+            "setn": 27502,
+            "ebc": 24681,
+            "cts": 9035,
+            "ettoday": 0,
+            "yahoo": 21803,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 24582,
+            "mean": 21521,
+            "min": 9035,
+            "max": 27502,
+            "spread": 18467,
+            "minStation": "華視",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": -50,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "謝國樑",
+          "normName": "謝國樑",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 26879,
+            "setn": 27411,
+            "ebc": 23311,
+            "cts": 9145,
+            "ettoday": 0,
+            "yahoo": 22691,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 23311,
+            "mean": 21887,
+            "min": 9145,
+            "max": 27411,
+            "spread": 18266,
+            "minStation": "華視",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": -1784,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "魏造文",
+          "normName": "魏造文",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 134,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 134,
+            "mean": 134,
+            "min": 134,
+            "max": 134,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hsinchu-city",
+      "name": "新竹市",
+      "group": "北部",
+      "districtId": "10018",
+      "stationProgress": {
+        "active": 1,
+        "total": 359
+      },
+      "totalMedianVotes": 41484,
+      "leader": {
+        "number": 1,
+        "name": "高虹安",
+        "normName": "高虹安",
+        "party": {
+          "label": "無黨籍",
+          "code": "IND",
+          "color": "#94a3b8"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 98,
+          "tvbs": 38790,
+          "setn": 46884,
+          "ebc": 39901,
+          "cts": 12330,
+          "ettoday": 98,
+          "yahoo": 24114,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 24114,
+          "mean": 23174,
+          "min": 98,
+          "max": 46884,
+          "spread": 46786,
+          "minStation": "中選會",
+          "maxStation": "三立",
+          "reportingCount": 7,
+          "delta": -1446,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "高虹安",
+          "normName": "高虹安",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 98,
+            "tvbs": 38790,
+            "setn": 46884,
+            "ebc": 39901,
+            "cts": 12330,
+            "ettoday": 98,
+            "yahoo": 24114,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 24114,
+            "mean": 23174,
+            "min": 98,
+            "max": 46884,
+            "spread": 46786,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 7,
+            "delta": -1446,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "莊競程",
+          "normName": "莊競程",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 12,
+            "tvbs": 26147,
+            "setn": 33098,
+            "ebc": 27891,
+            "cts": 9611,
+            "ettoday": 12,
+            "yahoo": 17366,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 17366,
+            "mean": 16305,
+            "min": 12,
+            "max": 33098,
+            "spread": 33086,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 7,
+            "delta": -513,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "何志勇",
+          "normName": "何志勇",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 4,
+            "tvbs": 1786,
+            "setn": 1604,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 4,
+            "yahoo": 4,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 4,
+            "mean": 680,
+            "min": 4,
+            "max": 1786,
+            "spread": 1782,
+            "minStation": "中選會",
+            "maxStation": "TVBS",
+            "reportingCount": 5,
+            "delta": -1600,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hsinchu-county",
+      "name": "新竹縣",
+      "group": "北部",
+      "districtId": "10004",
+      "stationProgress": {
+        "active": 0,
+        "total": 492
+      },
+      "totalMedianVotes": 74718,
+      "leader": {
+        "number": 1,
+        "name": "鄭朝方",
+        "normName": "鄭朝方",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 44494,
+          "setn": 60081,
+          "ebc": 43012,
+          "cts": 12533,
+          "ettoday": 0,
+          "yahoo": 61861,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 44494,
+          "mean": 44396,
+          "min": 12533,
+          "max": 61861,
+          "spread": 49328,
+          "minStation": "華視",
+          "maxStation": "Yahoo奇摩",
+          "reportingCount": 5,
+          "delta": 741,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "鄭朝方",
+          "normName": "鄭朝方",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 44494,
+            "setn": 60081,
+            "ebc": 43012,
+            "cts": 12533,
+            "ettoday": 0,
+            "yahoo": 61861,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 44494,
+            "mean": 44396,
+            "min": 12533,
+            "max": 61861,
+            "spread": 49328,
+            "minStation": "華視",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 5,
+            "delta": 741,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "徐欣瑩",
+          "normName": "徐欣瑩",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 30128,
+            "setn": 39008,
+            "ebc": 29965,
+            "cts": 11271,
+            "ettoday": 0,
+            "yahoo": 39951,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 30128,
+            "mean": 30065,
+            "min": 11271,
+            "max": 39951,
+            "spread": 28680,
+            "minStation": "華視",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 5,
+            "delta": 81,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "朱定瑀",
+          "normName": "朱定瑀",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 96,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 96,
+            "mean": 96,
+            "min": 96,
+            "max": 96,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "miaoli",
+      "name": "苗栗縣",
+      "group": "北部",
+      "districtId": "10005",
+      "stationProgress": {
+        "active": 0,
+        "total": 508
+      },
+      "totalMedianVotes": 91014,
+      "leader": {
+        "number": 2,
+        "name": "鍾東錦",
+        "normName": "鍾東錦",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 53065,
+          "setn": 56837,
+          "ebc": 52866,
+          "cts": 56092,
+          "ettoday": 0,
+          "yahoo": 55507,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 55507,
+          "mean": 54873,
+          "min": 52866,
+          "max": 56837,
+          "spread": 3971,
+          "minStation": "東森",
+          "maxStation": "三立",
+          "reportingCount": 5,
+          "delta": 928,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 2,
+          "name": "鍾東錦",
+          "normName": "鍾東錦",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 53065,
+            "setn": 56837,
+            "ebc": 52866,
+            "cts": 56092,
+            "ettoday": 0,
+            "yahoo": 55507,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 55507,
+            "mean": 54873,
+            "min": 52866,
+            "max": 56837,
+            "spread": 3971,
+            "minStation": "東森",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": 928,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "陳品安",
+          "normName": "陳品安",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 33733,
+            "setn": 38926,
+            "ebc": 33765,
+            "cts": 35507,
+            "ettoday": 0,
+            "yahoo": 36780,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 35507,
+            "mean": 35742,
+            "min": 33733,
+            "max": 38926,
+            "spread": 5193,
+            "minStation": "TVBS",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": 871,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "yilan",
+      "name": "宜蘭縣",
+      "group": "北部",
+      "districtId": "10002",
+      "stationProgress": {
+        "active": 1,
+        "total": 436
+      },
+      "totalMedianVotes": 50146,
+      "leader": {
+        "number": 1,
+        "name": "林國漳",
+        "normName": "林國漳",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 12,
+          "tvbs": 31493,
+          "setn": 30215,
+          "ebc": 28356,
+          "cts": 11297,
+          "ettoday": 12,
+          "yahoo": 26808,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 26808,
+          "mean": 18313,
+          "min": 12,
+          "max": 31493,
+          "spread": 31481,
+          "minStation": "中選會",
+          "maxStation": "TVBS",
+          "reportingCount": 7,
+          "delta": 6981,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "林國漳",
+          "normName": "林國漳",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 12,
+            "tvbs": 31493,
+            "setn": 30215,
+            "ebc": 28356,
+            "cts": 11297,
+            "ettoday": 12,
+            "yahoo": 26808,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 26808,
+            "mean": 18313,
+            "min": 12,
+            "max": 31493,
+            "spread": 31481,
+            "minStation": "中選會",
+            "maxStation": "TVBS",
+            "reportingCount": 7,
+            "delta": 6981,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "吳宗憲",
+          "normName": "吳宗憲",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 7,
+            "tvbs": 27186,
+            "setn": 26013,
+            "ebc": 24638,
+            "cts": 10050,
+            "ettoday": 7,
+            "yahoo": 23294,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 23294,
+            "mean": 15885,
+            "min": 7,
+            "max": 27186,
+            "spread": 27179,
+            "minStation": "中選會",
+            "maxStation": "TVBS",
+            "reportingCount": 7,
+            "delta": 5950,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "陳宏毅",
+          "normName": "陳宏毅",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 30,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 30,
+            "mean": 30,
+            "min": 30,
+            "max": 30,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "劉燦輝",
+          "normName": "劉燦輝",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 11,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 11,
+            "mean": 11,
+            "min": 11,
+            "max": 11,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 5,
+          "name": "楊鉯婷",
+          "normName": "楊鉯婷",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 3,
+            "tvbs": 3,
+            "setn": 41,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 3,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 3,
+            "mean": 13,
+            "min": 3,
+            "max": 41,
+            "spread": 38,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "changhua",
+      "name": "彰化縣",
+      "group": "中部",
+      "districtId": "10007",
+      "stationProgress": {
+        "active": 0,
+        "total": 1087
+      },
+      "totalMedianVotes": 146827,
+      "leader": {
+        "number": 1,
+        "name": "陳素月",
+        "normName": "陳素月",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 76368,
+          "setn": 78308,
+          "ebc": 97811,
+          "cts": 29030,
+          "ettoday": 0,
+          "yahoo": 59590,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 76368,
+          "mean": 68221,
+          "min": 29030,
+          "max": 97811,
+          "spread": 68781,
+          "minStation": "華視",
+          "maxStation": "東森",
+          "reportingCount": 5,
+          "delta": -970,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "陳素月",
+          "normName": "陳素月",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 76368,
+            "setn": 78308,
+            "ebc": 97811,
+            "cts": 29030,
+            "ettoday": 0,
+            "yahoo": 59590,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 76368,
+            "mean": 68221,
+            "min": 29030,
+            "max": 97811,
+            "spread": 68781,
+            "minStation": "華視",
+            "maxStation": "東森",
+            "reportingCount": 5,
+            "delta": -970,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "魏平政",
+          "normName": "魏平政",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 70069,
+            "setn": 71322,
+            "ebc": 81122,
+            "cts": 25514,
+            "ettoday": 0,
+            "yahoo": 43636,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 70069,
+            "mean": 58333,
+            "min": 25514,
+            "max": 81122,
+            "spread": 55608,
+            "minStation": "華視",
+            "maxStation": "東森",
+            "reportingCount": 5,
+            "delta": -627,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "邱建富",
+          "normName": "邱建富",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 201,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": 0,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 201,
+            "mean": 201,
+            "min": 201,
+            "max": 201,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "陳重嘉",
+          "normName": "陳重嘉",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 189,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 189,
+            "mean": 189,
+            "min": 189,
+            "max": 189,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nantou",
+      "name": "南投縣",
+      "group": "中部",
+      "districtId": "10008",
+      "stationProgress": {
+        "active": 1,
+        "total": 496
+      },
+      "totalMedianVotes": 67695,
+      "leader": {
+        "number": 1,
+        "name": "許淑華",
+        "normName": "許淑華",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 22,
+          "tvbs": 42944,
+          "setn": 41767,
+          "ebc": 48341,
+          "cts": 18192,
+          "ettoday": 22,
+          "yahoo": 43211,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 41767,
+          "mean": 27786,
+          "min": 22,
+          "max": 48341,
+          "spread": 48319,
+          "minStation": "中選會",
+          "maxStation": "東森",
+          "reportingCount": 7,
+          "delta": 11787,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "許淑華",
+          "normName": "許淑華",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 22,
+            "tvbs": 42944,
+            "setn": 41767,
+            "ebc": 48341,
+            "cts": 18192,
+            "ettoday": 22,
+            "yahoo": 43211,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 41767,
+            "mean": 27786,
+            "min": 22,
+            "max": 48341,
+            "spread": 48319,
+            "minStation": "中選會",
+            "maxStation": "東森",
+            "reportingCount": 7,
+            "delta": 11787,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "温世政",
+          "normName": "温世政",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1,
+            "tvbs": 28187,
+            "setn": 27487,
+            "ebc": 32366,
+            "cts": 9790,
+            "ettoday": 1,
+            "yahoo": 25928,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 25928,
+            "mean": 17680,
+            "min": 1,
+            "max": 32366,
+            "spread": 32365,
+            "minStation": "中選會",
+            "maxStation": "東森",
+            "reportingCount": 7,
+            "delta": 7289,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "yunlin",
+      "name": "雲林縣",
+      "group": "中部",
+      "districtId": "10009",
+      "stationProgress": {
+        "active": 0,
+        "total": 638
+      },
+      "totalMedianVotes": 64634,
+      "leader": {
+        "number": 2,
+        "name": "張嘉郡",
+        "normName": "張嘉郡",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 34169,
+          "setn": 32352,
+          "ebc": 33229,
+          "cts": 11215,
+          "ettoday": 0,
+          "yahoo": 45689,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 33229,
+          "mean": 31331,
+          "min": 11215,
+          "max": 45689,
+          "spread": 34474,
+          "minStation": "華視",
+          "maxStation": "Yahoo奇摩",
+          "reportingCount": 5,
+          "delta": 438,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 2,
+          "name": "張嘉郡",
+          "normName": "張嘉郡",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 34169,
+            "setn": 32352,
+            "ebc": 33229,
+            "cts": 11215,
+            "ettoday": 0,
+            "yahoo": 45689,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 33229,
+            "mean": 31331,
+            "min": 11215,
+            "max": 45689,
+            "spread": 34474,
+            "minStation": "華視",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 5,
+            "delta": 438,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "劉建國",
+          "normName": "劉建國",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 32613,
+            "setn": 31295,
+            "ebc": 31022,
+            "cts": 12577,
+            "ettoday": 0,
+            "yahoo": 43871,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 31295,
+            "mean": 30276,
+            "min": 12577,
+            "max": 43871,
+            "spread": 31294,
+            "minStation": "華視",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 5,
+            "delta": 136,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "吳炳輝",
+          "normName": "吳炳輝",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 61,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 61,
+            "mean": 61,
+            "min": 61,
+            "max": 61,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "林佳瑜",
+          "normName": "林佳瑜",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 49,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 49,
+            "mean": 49,
+            "min": 49,
+            "max": 49,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chiayi-city",
+      "name": "嘉義市",
+      "group": "中部",
+      "districtId": "10020",
+      "stationProgress": {
+        "active": 0,
+        "total": 221
+      },
+      "totalMedianVotes": 45523,
+      "leader": {
+        "number": 4,
+        "name": "王美惠",
+        "normName": "王美惠",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 24853,
+          "setn": 24677,
+          "ebc": 25671,
+          "cts": 13094,
+          "ettoday": 0,
+          "yahoo": 25279,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 24853,
+          "mean": 22715,
+          "min": 13094,
+          "max": 25671,
+          "spread": 12577,
+          "minStation": "華視",
+          "maxStation": "東森",
+          "reportingCount": 5,
+          "delta": 88,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 4,
+          "name": "王美惠",
+          "normName": "王美惠",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 24853,
+            "setn": 24677,
+            "ebc": 25671,
+            "cts": 13094,
+            "ettoday": 0,
+            "yahoo": 25279,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 24853,
+            "mean": 22715,
+            "min": 13094,
+            "max": 25671,
+            "spread": 12577,
+            "minStation": "華視",
+            "maxStation": "東森",
+            "reportingCount": 5,
+            "delta": 88,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "張啓楷",
+          "normName": "張啓楷",
+          "party": {
+            "label": "民眾黨",
+            "code": "TPP",
+            "color": "#06b6d4"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 20477,
+            "setn": 20459,
+            "ebc": 20091,
+            "cts": 10714,
+            "ettoday": 0,
+            "yahoo": 21635,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 20459,
+            "mean": 18675,
+            "min": 10714,
+            "max": 21635,
+            "spread": 10921,
+            "minStation": "華視",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 5,
+            "delta": 184,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 5,
+          "name": "黃宏成台灣阿成世界偉人財神總統",
+          "normName": "黃宏成台灣阿成世界偉人財神總統",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 105,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 105,
+            "mean": 105,
+            "min": 105,
+            "max": 105,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "陳愷璜",
+          "normName": "陳愷璜",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 87,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 87,
+            "mean": 87,
+            "min": 87,
+            "max": 87,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "王義成",
+          "normName": "王義成",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 19,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 19,
+            "mean": 19,
+            "min": 19,
+            "max": 19,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chiayi-county",
+      "name": "嘉義縣",
+      "group": "中部",
+      "districtId": "10010",
+      "stationProgress": {
+        "active": 2,
+        "total": 540
+      },
+      "totalMedianVotes": 44316,
+      "leader": {
+        "number": 2,
+        "name": "蔡易餘",
+        "normName": "蔡易餘",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 92,
+          "tvbs": 25201,
+          "setn": 25366,
+          "ebc": 38763,
+          "cts": 16796,
+          "ettoday": 92,
+          "yahoo": 40678,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 25201,
+          "mean": 20998,
+          "min": 92,
+          "max": 40678,
+          "spread": 40586,
+          "minStation": "中選會",
+          "maxStation": "Yahoo奇摩",
+          "reportingCount": 7,
+          "delta": 4202,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 2,
+          "name": "蔡易餘",
+          "normName": "蔡易餘",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 92,
+            "tvbs": 25201,
+            "setn": 25366,
+            "ebc": 38763,
+            "cts": 16796,
+            "ettoday": 92,
+            "yahoo": 40678,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 25201,
+            "mean": 20998,
+            "min": 92,
+            "max": 40678,
+            "spread": 40586,
+            "minStation": "中選會",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 7,
+            "delta": 4202,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "吳品叡",
+          "normName": "吳品叡",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 32,
+            "tvbs": 19904,
+            "setn": 19115,
+            "ebc": 29946,
+            "cts": 12985,
+            "ettoday": 32,
+            "yahoo": 30933,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 19115,
+            "mean": 16135,
+            "min": 32,
+            "max": 30933,
+            "spread": 30901,
+            "minStation": "中選會",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 7,
+            "delta": 3065,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pingtung",
+      "name": "屏東縣",
+      "group": "南部",
+      "districtId": "10013",
+      "stationProgress": {
+        "active": 0,
+        "total": 740
+      },
+      "totalMedianVotes": 112105,
+      "leader": {
+        "number": 2,
+        "name": "周春米",
+        "normName": "周春米",
+        "party": {
+          "label": "民進黨",
+          "code": "DPP",
+          "color": "#10b981"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 67409,
+          "setn": 66083,
+          "ebc": 53411,
+          "cts": 16796,
+          "ettoday": 0,
+          "yahoo": 78722,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 66083,
+          "mean": 56484,
+          "min": 16796,
+          "max": 78722,
+          "spread": 61926,
+          "minStation": "華視",
+          "maxStation": "Yahoo奇摩",
+          "reportingCount": 5,
+          "delta": 6336,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 2,
+          "name": "周春米",
+          "normName": "周春米",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 67409,
+            "setn": 66083,
+            "ebc": 53411,
+            "cts": 16796,
+            "ettoday": 0,
+            "yahoo": 78722,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 66083,
+            "mean": 56484,
+            "min": 16796,
+            "max": 78722,
+            "spread": 61926,
+            "minStation": "華視",
+            "maxStation": "Yahoo奇摩",
+            "reportingCount": 5,
+            "delta": 6336,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "蘇清泉",
+          "normName": "蘇清泉",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 44625,
+            "setn": 46022,
+            "ebc": 67897,
+            "cts": 12985,
+            "ettoday": 0,
+            "yahoo": 51839,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 46022,
+            "mean": 44674,
+            "min": 12985,
+            "max": 67897,
+            "spread": 54912,
+            "minStation": "華視",
+            "maxStation": "東森",
+            "reportingCount": 5,
+            "delta": 698,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hualien",
+      "name": "花蓮縣",
+      "group": "東部",
+      "districtId": "10015",
+      "stationProgress": {
+        "active": 0,
+        "total": 344
+      },
+      "totalMedianVotes": 36141,
+      "leader": {
+        "number": 3,
+        "name": "游淑貞",
+        "normName": "游淑貞",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 13050,
+          "setn": 14487,
+          "ebc": 12839,
+          "cts": 8889,
+          "ettoday": 0,
+          "yahoo": 10983,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 12839,
+          "mean": 12050,
+          "min": 8889,
+          "max": 14487,
+          "spread": 5598,
+          "minStation": "華視",
+          "maxStation": "三立",
+          "reportingCount": 5,
+          "delta": -106,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 3,
+          "name": "游淑貞",
+          "normName": "游淑貞",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 13050,
+            "setn": 14487,
+            "ebc": 12839,
+            "cts": 8889,
+            "ettoday": 0,
+            "yahoo": 10983,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 12839,
+            "mean": 12050,
+            "min": 8889,
+            "max": 14487,
+            "spread": 5598,
+            "minStation": "華視",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": -106,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "張峻",
+          "normName": "張峻",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 12910,
+            "setn": 13318,
+            "ebc": 12735,
+            "cts": 9569,
+            "ettoday": 0,
+            "yahoo": 11928,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 12735,
+            "mean": 12092,
+            "min": 9569,
+            "max": 13318,
+            "spread": 3749,
+            "minStation": "華視",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": -88,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "魏嘉賢",
+          "normName": "魏嘉賢",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 10753,
+            "setn": 11168,
+            "ebc": 10253,
+            "cts": 3966,
+            "ettoday": 0,
+            "yahoo": 8971,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 10253,
+            "mean": 9022,
+            "min": 3966,
+            "max": 11168,
+            "spread": 7202,
+            "minStation": "華視",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": -250,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "羅佩秦",
+          "normName": "羅佩秦",
+          "party": {
+            "label": "台灣工黨",
+            "code": "OTH",
+            "color": "#a1a1aa"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 314,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 314,
+            "mean": 314,
+            "min": 314,
+            "max": 314,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "taitung",
+      "name": "台東縣",
+      "group": "東部",
+      "districtId": "10014",
+      "stationProgress": {
+        "active": 0,
+        "total": 236
+      },
+      "totalMedianVotes": 27296,
+      "leader": {
+        "number": 4,
+        "name": "吳秀華",
+        "normName": "吳秀華",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 0,
+          "tvbs": 17723,
+          "setn": 15232,
+          "ebc": 15376,
+          "cts": 13534,
+          "ettoday": 0,
+          "yahoo": 15248,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 15248,
+          "mean": 15423,
+          "min": 13534,
+          "max": 17723,
+          "spread": 4189,
+          "minStation": "華視",
+          "maxStation": "TVBS",
+          "reportingCount": 5,
+          "delta": -56,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 4,
+          "name": "吳秀華",
+          "normName": "吳秀華",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 17723,
+            "setn": 15232,
+            "ebc": 15376,
+            "cts": 13534,
+            "ettoday": 0,
+            "yahoo": 15248,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 15248,
+            "mean": 15423,
+            "min": 13534,
+            "max": 17723,
+            "spread": 4189,
+            "minStation": "華視",
+            "maxStation": "TVBS",
+            "reportingCount": 5,
+            "delta": -56,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "陳瑩",
+          "normName": "陳瑩",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 12258,
+            "setn": 11397,
+            "ebc": 10587,
+            "cts": 7714,
+            "ettoday": 0,
+            "yahoo": 11137,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 11137,
+            "mean": 10619,
+            "min": 7714,
+            "max": 12258,
+            "spread": 4544,
+            "minStation": "華視",
+            "maxStation": "TVBS",
+            "reportingCount": 5,
+            "delta": 145,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "王志偉",
+          "normName": "王志偉",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 472,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 472,
+            "mean": 472,
+            "min": 472,
+            "max": 472,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "李吳穎智",
+          "normName": "李吳穎智",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 439,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 439,
+            "mean": 439,
+            "min": 439,
+            "max": 439,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "penghu",
+      "name": "澎湖縣",
+      "group": "離島",
+      "districtId": "10016",
+      "stationProgress": {
+        "active": 5,
+        "total": 121
+      },
+      "totalMedianVotes": 6831,
+      "leader": {
+        "number": 5,
+        "name": "陳振中",
+        "normName": "陳振中",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": false,
+        "electedBy": [],
+        "votes": {
+          "cec": 185,
+          "tvbs": 3952,
+          "setn": 5853,
+          "ebc": 4332,
+          "cts": 6089,
+          "ettoday": 185,
+          "yahoo": 105,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 3952,
+          "mean": 2957,
+          "min": 105,
+          "max": 6089,
+          "spread": 5984,
+          "minStation": "Yahoo奇摩",
+          "maxStation": "華視",
+          "reportingCount": 7,
+          "delta": -190,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 5,
+          "name": "陳振中",
+          "normName": "陳振中",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 185,
+            "tvbs": 3952,
+            "setn": 5853,
+            "ebc": 4332,
+            "cts": 6089,
+            "ettoday": 185,
+            "yahoo": 105,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 3952,
+            "mean": 2957,
+            "min": 105,
+            "max": 6089,
+            "spread": 5984,
+            "minStation": "Yahoo奇摩",
+            "maxStation": "華視",
+            "reportingCount": 7,
+            "delta": -190,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "吳淑瑾",
+          "normName": "吳淑瑾",
+          "party": {
+            "label": "民進黨",
+            "code": "DPP",
+            "color": "#10b981"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 115,
+            "tvbs": 2803,
+            "setn": 4875,
+            "ebc": 3408,
+            "cts": 4731,
+            "ettoday": 115,
+            "yahoo": 58,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 2803,
+            "mean": 2301,
+            "min": 58,
+            "max": 4875,
+            "spread": 4817,
+            "minStation": "Yahoo奇摩",
+            "maxStation": "三立",
+            "reportingCount": 7,
+            "delta": -303,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "葉竹林",
+          "normName": "葉竹林",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 61,
+            "tvbs": 2005,
+            "setn": 2770,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 61,
+            "yahoo": 35,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 61,
+            "mean": 986,
+            "min": 35,
+            "max": 2770,
+            "spread": 2735,
+            "minStation": "Yahoo奇摩",
+            "maxStation": "三立",
+            "reportingCount": 5,
+            "delta": -1944,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "許智富",
+          "normName": "許智富",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 8,
+            "tvbs": 8,
+            "setn": 416,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 8,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 8,
+            "mean": 110,
+            "min": 8,
+            "max": 416,
+            "spread": 408,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "周倪安",
+          "normName": "周倪安",
+          "party": {
+            "label": "台聯",
+            "code": "TSU",
+            "color": "#a855f7"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 5,
+            "tvbs": 5,
+            "setn": 202,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 5,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 5,
+            "mean": 54,
+            "min": 5,
+            "max": 202,
+            "spread": 197,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 6,
+          "name": "陳盡川",
+          "normName": "陳盡川",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 2,
+            "tvbs": 2,
+            "setn": 127,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 2,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 2,
+            "mean": 33,
+            "min": 2,
+            "max": 127,
+            "spread": 125,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kinmen",
+      "name": "金門縣",
+      "group": "離島",
+      "districtId": "09020",
+      "stationProgress": {
+        "active": 1,
+        "total": 101
+      },
+      "totalMedianVotes": 10668,
+      "leader": {
+        "number": 5,
+        "name": "陳玉珍",
+        "normName": "陳玉珍",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": true,
+        "electedBy": [
+          "ebc",
+          "cts",
+          "cec",
+          "tvbs",
+          "setn",
+          "yahoo"
+        ],
+        "votes": {
+          "cec": 26,
+          "tvbs": 7157,
+          "setn": 20535,
+          "ebc": 15072,
+          "cts": 18915,
+          "ettoday": 26,
+          "yahoo": 4263,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 7157,
+          "mean": 9428,
+          "min": 26,
+          "max": 20535,
+          "spread": 20509,
+          "minStation": "中選會",
+          "maxStation": "三立",
+          "reportingCount": 7,
+          "delta": -7915,
+          "stationDeltas": {
+            "cec": 26,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 5,
+          "name": "陳玉珍",
+          "normName": "陳玉珍",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": true,
+          "electedBy": [
+            "ebc",
+            "cts",
+            "cec",
+            "tvbs",
+            "setn",
+            "yahoo"
+          ],
+          "votes": {
+            "cec": 26,
+            "tvbs": 7157,
+            "setn": 20535,
+            "ebc": 15072,
+            "cts": 18915,
+            "ettoday": 26,
+            "yahoo": 4263,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 7157,
+            "mean": 9428,
+            "min": 26,
+            "max": 20535,
+            "spread": 20509,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 7,
+            "delta": -7915,
+            "stationDeltas": {
+              "cec": 26,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "李文良",
+          "normName": "李文良",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 7,
+            "tvbs": 3442,
+            "setn": 9171,
+            "ebc": 6934,
+            "cts": 8552,
+            "ettoday": 7,
+            "yahoo": 753,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 3442,
+            "mean": 4124,
+            "min": 7,
+            "max": 9171,
+            "spread": 9164,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 7,
+            "delta": -3492,
+            "stationDeltas": {
+              "cec": 7,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 6,
+          "name": "梁文韜",
+          "normName": "梁文韜",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 50,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": 13,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 32,
+            "mean": 32,
+            "min": 13,
+            "max": 50,
+            "spread": 37,
+            "minStation": "Yahoo奇摩",
+            "maxStation": "三立",
+            "reportingCount": 2,
+            "delta": -18,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 3,
+          "name": "洪和成",
+          "normName": "洪和成",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 28,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 28,
+            "mean": 28,
+            "min": 28,
+            "max": 28,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 4,
+          "name": "張火木",
+          "normName": "張火木",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 6,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 0,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 6,
+            "mean": 6,
+            "min": 6,
+            "max": 6,
+            "spread": 0,
+            "minStation": "三立",
+            "maxStation": "三立",
+            "reportingCount": 1,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 1,
+          "name": "張國威",
+          "normName": "張國威",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 2,
+            "tvbs": 2,
+            "setn": 732,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 2,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 2,
+            "mean": 185,
+            "min": 2,
+            "max": 732,
+            "spread": 730,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 7,
+          "name": "黃世團",
+          "normName": "黃世團",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 1,
+            "tvbs": 1,
+            "setn": 22,
+            "ebc": null,
+            "cts": null,
+            "ettoday": 1,
+            "yahoo": null,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 1,
+            "mean": 6,
+            "min": 1,
+            "max": 22,
+            "spread": 21,
+            "minStation": "中選會",
+            "maxStation": "三立",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lienchiang",
+      "name": "連江縣",
+      "group": "離島",
+      "districtId": "09007",
+      "stationProgress": {
+        "active": 0,
+        "total": 12
+      },
+      "totalMedianVotes": 4875,
+      "leader": {
+        "number": 1,
+        "name": "王忠銘",
+        "normName": "王忠銘",
+        "party": {
+          "label": "國民黨",
+          "code": "KMT",
+          "color": "#3b82f6"
+        },
+        "elected": true,
+        "electedBy": [
+          "tvbs"
+        ],
+        "votes": {
+          "cec": 0,
+          "tvbs": 1926,
+          "setn": 1012,
+          "ebc": 3851,
+          "cts": 4031,
+          "ettoday": 0,
+          "yahoo": 0,
+          "nexttv": null
+        },
+        "stationMeta": {},
+        "stats": {
+          "median": 2889,
+          "mean": 2705,
+          "min": 1012,
+          "max": 4031,
+          "spread": 3019,
+          "minStation": "三立",
+          "maxStation": "華視",
+          "reportingCount": 4,
+          "delta": 0,
+          "stationDeltas": {
+            "cec": 0,
+            "tvbs": 0,
+            "setn": 0,
+            "ebc": 0,
+            "cts": 0,
+            "ettoday": 0,
+            "yahoo": 0
+          }
+        }
+      },
+      "candidates": [
+        {
+          "number": 1,
+          "name": "王忠銘",
+          "normName": "王忠銘",
+          "party": {
+            "label": "國民黨",
+            "code": "KMT",
+            "color": "#3b82f6"
+          },
+          "elected": true,
+          "electedBy": [
+            "tvbs"
+          ],
+          "votes": {
+            "cec": 0,
+            "tvbs": 1926,
+            "setn": 1012,
+            "ebc": 3851,
+            "cts": 4031,
+            "ettoday": 0,
+            "yahoo": 0,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 2889,
+            "mean": 2705,
+            "min": 1012,
+            "max": 4031,
+            "spread": 3019,
+            "minStation": "三立",
+            "maxStation": "華視",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        },
+        {
+          "number": 2,
+          "name": "曹爾元",
+          "normName": "曹爾元",
+          "party": {
+            "label": "無黨籍",
+            "code": "IND",
+            "color": "#94a3b8"
+          },
+          "elected": false,
+          "electedBy": [],
+          "votes": {
+            "cec": 0,
+            "tvbs": 1136,
+            "setn": 913,
+            "ebc": 2836,
+            "cts": 2970,
+            "ettoday": 0,
+            "yahoo": 0,
+            "nexttv": null
+          },
+          "stationMeta": {},
+          "stats": {
+            "median": 1986,
+            "mean": 1964,
+            "min": 913,
+            "max": 2970,
+            "spread": 2057,
+            "minStation": "三立",
+            "maxStation": "華視",
+            "reportingCount": 4,
+            "delta": 0,
+            "stationDeltas": {
+              "cec": 0,
+              "tvbs": 0,
+              "setn": 0,
+              "ebc": 0,
+              "cts": 0,
+              "ettoday": 0,
+              "yahoo": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

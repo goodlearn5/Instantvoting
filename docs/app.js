@@ -1,0 +1,1022 @@
+import {
+  detectMode,
+  loadStaticBaselines,
+  pollDirectCouncilors,
+  pollDirectMayors,
+} from './client-live.js';
+
+const GROUPS = ['全部', '六都', '北部', '中部', '南部', '東部', '離島'];
+
+const state = {
+  mode: 'detecting', // 'server' | 'static'
+  apiBase: '',
+  activeView: 'mayors', // 'mayors' | 'councilors'
+  snapshot: null,
+  councilorSnapshot: null,
+  paused: false,
+  selectedGroup: '全部',
+  searchQuery: '',
+  sortMetric: 'median',
+  majorOnly: false,
+  hiddenStations: new Set(),
+  openDrawers: new Set(),
+  cityDetails: new Map(),
+  prevVotes: new Map(),
+  selectedCouncilorCity: null,
+  councilorSearch: '',
+  councilorSortMetric: 'median',
+  activeDistrictsOnly: false,
+  hiddenCouncilorStations: new Set(),
+  sseStatus: 'connecting',
+  directPollCount: 0,
+};
+
+const els = {
+  modeBadge: document.getElementById('modeBadge'),
+  sseStatus: document.getElementById('sseStatus'),
+  sseText: document.getElementById('sseText'),
+  lastUpdateText: document.getElementById('lastUpdateText'),
+  togglePauseBtn: document.getElementById('togglePauseBtn'),
+  refreshNowBtn: document.getElementById('refreshNowBtn'),
+  healthBar: document.getElementById('healthBar'),
+  tabMayors: document.getElementById('tabMayors'),
+  tabCouncilors: document.getElementById('tabCouncilors'),
+  councilorCountBadge: document.getElementById('councilorCountBadge'),
+  kpiStrip: document.getElementById('kpiStrip'),
+  mayorsView: document.getElementById('mayorsView'),
+  councilorsView: document.getElementById('councilorsView'),
+  regionTabs: document.getElementById('regionTabs'),
+  searchInput: document.getElementById('searchInput'),
+  sortMetric: document.getElementById('sortMetric'),
+  majorOnlyToggle: document.getElementById('majorOnlyToggle'),
+  stationToggles: document.getElementById('stationToggles'),
+  citiesGrid: document.getElementById('citiesGrid'),
+  councilorCityTabs: document.getElementById('councilorCityTabs'),
+  partySeatsBar: document.getElementById('partySeatsBar'),
+  councilorSearchInput: document.getElementById('councilorSearchInput'),
+  councilorSortMetric: document.getElementById('councilorSortMetric'),
+  activeDistrictsOnlyToggle: document.getElementById('activeDistrictsOnlyToggle'),
+  councilorStationToggles: document.getElementById('councilorStationToggles'),
+  districtsGrid: document.getElementById('districtsGrid'),
+};
+
+function fmtNum(val) {
+  if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+  return val.toLocaleString('zh-TW');
+}
+
+function fmtTime(ts) {
+  if (!ts) return '--:--:--';
+  return new Date(ts).toLocaleTimeString('zh-TW', {
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getMetricValue(cand, metric) {
+  if (metric === 'median') return cand.stats.median || 0;
+  return cand.votes[metric] ?? -1;
+}
+
+function renderHeaderStatus() {
+  if (state.mode === 'server') {
+    els.modeBadge.textContent = '本地 SSE 即時模式';
+    els.modeBadge.className = 'mode-pill';
+  } else if (state.mode === 'static') {
+    els.modeBadge.textContent = 'GitHub Pages 直連即時模式';
+    els.modeBadge.className = 'mode-pill static';
+  }
+
+  els.sseStatus.className = `sse-pill ${state.paused ? 'paused' : state.sseStatus}`;
+  if (state.paused) {
+    els.sseText.textContent = '已暫停更新';
+  } else if (state.mode === 'static') {
+    els.sseText.textContent =
+      state.sseStatus === 'live' ? '瀏覽器直連輪詢中 (10s)' : '直連載入中…';
+  } else if (state.sseStatus === 'live') {
+    els.sseText.textContent = '即時串流中';
+  } else if (state.sseStatus === 'error') {
+    els.sseText.textContent = '重連中…';
+  } else {
+    els.sseText.textContent = '連線中…';
+  }
+
+  const activeTs =
+    state.activeView === 'councilors'
+      ? state.councilorSnapshot?.updatedAt
+      : state.snapshot?.updatedAt;
+  els.lastUpdateText.textContent = fmtTime(activeTs);
+}
+
+function renderHealthBar() {
+  const health =
+    state.activeView === 'councilors'
+      ? state.councilorSnapshot?.health || []
+      : state.snapshot?.health || [];
+  els.healthBar.innerHTML = health
+    .map((h) => {
+      const timeStr = h.lastSuccessAt ? fmtTime(h.lastSuccessAt) : '尚未完成';
+      const latStr = h.latencyMs !== null ? `${h.latencyMs}ms` : '';
+      const title = h.error ? `錯誤: ${h.error}` : `${h.name} 正常`;
+      return `
+        <div class="health-pill ${escapeHtml(h.status)}" title="${escapeHtml(title)}">
+          <span class="health-dot"></span>
+          <span>${escapeHtml(h.name)}</span>
+          <span class="mono">${timeStr}</span>
+          ${latStr ? `<span class="mono muted">${latStr}</span>` : ''}
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderKpiStrip() {
+  if (state.activeView === 'councilors') {
+    const cSnap = state.councilorSnapshot;
+    if (!cSnap) return;
+    const totalDistricts = cSnap.cities.reduce((a, c) => a + c.districtCount, 0);
+    const activeDistricts = cSnap.cities.reduce((a, c) => a + c.activeDistricts, 0);
+    const totalQuota = cSnap.cities.reduce((a, c) => a + c.totalQuota, 0);
+    const curCity = cSnap.cities.find((c) => c.id === state.selectedCouncilorCity);
+    els.councilorCountBadge.textContent = `${totalDistricts} 選區`;
+
+    els.kpiStrip.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">議員選區覆蓋</div>
+        <div class="kpi-value mono">${totalDistricts} 選區 <span class="muted" style="font-size:12px;">(${cSnap.cities.length} 縣市)</span></div>
+        <div class="kpi-sub">整合 中選會/聯合報・TVBS・三立</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">已開出票數選區</div>
+        <div class="kpi-value mono">${activeDistricts} / ${totalDistricts}</div>
+        <div class="kpi-sub">含應選席次安全門檻線與婦保標記</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">全台應選議員總席次</div>
+        <div class="kpi-value mono">${totalQuota || '—'} 席</div>
+        <div class="kpi-sub">依目前已公開應選名額選區統計</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">目前檢視縣市</div>
+        <div class="kpi-value">${curCity ? escapeHtml(curCity.name) : '—'}</div>
+        <div class="kpi-sub">${curCity ? `共 ${curCity.districtCount} 選區・${curCity.activeDistricts} 選區有票` : ''}</div>
+      </div>
+    `;
+    return;
+  }
+
+  const snap = state.snapshot;
+  if (!snap) return;
+  const okCount = snap.health.filter((h) => h.status === 'ok').length;
+  const totalCount = snap.health.length;
+  const reportingCities = snap.cities.filter((c) => c.totalMedianVotes > 0).length;
+
+  let maxSpreadCity = null;
+  let maxSpreadVal = 0;
+  for (const city of snap.cities) {
+    for (const cand of city.candidates) {
+      if (cand.stats.spread > maxSpreadVal) {
+        maxSpreadVal = cand.stats.spread;
+        maxSpreadCity = { city: city.name, cand: cand.name, spread: cand.stats.spread };
+      }
+    }
+  }
+
+  const sixCities = snap.cities.filter((c) => c.group === '六都');
+  const sixSummary = sixCities
+    .map((c) => `${c.name.slice(0, 2)}:${c.leader?.name || '-'}`)
+    .join(' / ');
+
+  els.kpiStrip.innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">即時新聞台與官方來源</div>
+      <div class="kpi-value mono">${okCount} / ${totalCount} <span class="muted" style="font-size:12px;">組正常連線</span></div>
+      <div class="kpi-sub">涵蓋 ${snap.stations.length} 個獨立計票欄位</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">已開出票數縣市</div>
+      <div class="kpi-value mono">${reportingCities} / ${snap.cities.length}</div>
+      <div class="kpi-sub">支援即時推播與雙模式備援</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">目前最大台差（媒體 vs 官方/他台）</div>
+      <div class="kpi-value mono">${maxSpreadCity ? fmtNum(maxSpreadVal) + ' 票' : '—'}</div>
+      <div class="kpi-sub">${maxSpreadCity ? `${maxSpreadCity.city}・${maxSpreadCity.cand}` : '等待各台開票數據'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">六都暫時領先</div>
+      <div class="kpi-value" style="font-size:13px;line-height:1.5;">${escapeHtml(sixSummary)}</div>
+      <div class="kpi-sub">依目前選擇指標排序</div>
+    </div>
+  `;
+}
+
+function renderRegionTabs() {
+  const cities = state.snapshot?.cities || [];
+  els.regionTabs.innerHTML = GROUPS.map((group) => {
+    const count =
+      group === '全部' ? cities.length : cities.filter((c) => c.group === group).length;
+    const active = state.selectedGroup === group ? 'active' : '';
+    return `<button class="region-tab ${active}" data-group="${group}" type="button">${group} (${count})</button>`;
+  }).join('');
+}
+
+function renderStationToggles() {
+  const stations = state.snapshot?.stations || [];
+  els.stationToggles.innerHTML = stations
+    .map((st) => {
+      const off = state.hiddenStations.has(st.id) ? 'off' : '';
+      return `
+        <button class="station-pill-toggle ${off}" data-station="${st.id}" type="button">
+          <span class="station-swatch" style="background:${st.color}"></span>
+          <span>${escapeHtml(st.name)}</span>
+        </button>
+      `;
+    })
+    .join('');
+}
+
+function buildTrendSvg(history) {
+  if (!history || history.length < 2) {
+    return `<div class="muted" style="font-size:12px;padding:36px 0;text-align:center;">累積 2 次以上即時更新後顯示各候選人票數走勢曲線</div>`;
+  }
+
+  const width = 420;
+  const height = 145;
+  const padL = 48;
+  const padR = 12;
+  const padT = 12;
+  const padB = 22;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  const seriesMap = new Map();
+  for (let idx = 0; idx < history.length; idx++) {
+    const pt = history[idx];
+    for (const c of pt.candidates) {
+      if (!seriesMap.has(c.name)) {
+        seriesMap.set(c.name, { name: c.name, color: c.color || '#38bdf8', points: [] });
+      }
+      seriesMap.get(c.name).points.push({ idx, val: c.median || 0 });
+    }
+  }
+
+  let maxVal = 1;
+  for (const s of seriesMap.values()) {
+    for (const p of s.points) {
+      if (p.val > maxVal) maxVal = p.val;
+    }
+  }
+
+  const xScale = (i) => padL + (i / Math.max(1, history.length - 1)) * plotW;
+  const yScale = (v) => padT + plotH - (v / maxVal) * plotH;
+
+  const linesSvg = [...seriesMap.values()]
+    .slice(0, 3)
+    .map((s) => {
+      const pts = s.points
+        .map((p) => `${xScale(p.idx).toFixed(1)},${yScale(p.val).toFixed(1)}`)
+        .join(' ');
+      const last = s.points[s.points.length - 1];
+      return `
+        <polyline fill="none" stroke="${s.color}" stroke-width="2" points="${pts}" />
+        <circle cx="${xScale(last.idx).toFixed(1)}" cy="${yScale(last.val).toFixed(1)}" r="3.2" fill="${s.color}" />
+      `;
+    })
+    .join('');
+
+  const legend = [...seriesMap.values()]
+    .slice(0, 3)
+    .map((s) => `<span style="color:${s.color};margin-right:10px;">● ${escapeHtml(s.name)}</span>`)
+    .join('');
+
+  return `
+    <div style="font-size:11px;margin-bottom:4px;">${legend}</div>
+    <svg class="chart-svg" viewBox="0 0 ${width} ${height}">
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.25)" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${width - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.25)" />
+      <text x="4" y="${padT + 9}" fill="#64748b" font-size="10">${fmtNum(maxVal)}</text>
+      <text x="4" y="${padT + plotH}" fill="#64748b" font-size="10">0</text>
+      <text x="${padL}" y="${height - 4}" fill="#64748b" font-size="10">${fmtTime(history[0].t)}</text>
+      <text x="${width - padR - 46}" y="${height - 4}" fill="#64748b" font-size="10">${fmtTime(history[history.length - 1].t)}</text>
+      ${linesSvg}
+    </svg>
+  `;
+}
+
+function buildStationDiffHtml(city, stations) {
+  const top2 = city.candidates.slice(0, 2);
+  if (top2.length === 0) return '';
+  let maxVote = 1;
+  for (const c of top2) {
+    for (const st of stations) {
+      const v = c.votes[st.id] ?? 0;
+      if (v > maxVote) maxVote = v;
+    }
+  }
+
+  return `
+    <div style="font-size:11px;margin-bottom:6px;display:flex;gap:12px;">
+      ${top2.map((c) => `<span style="color:${c.party.color}">■ ${escapeHtml(c.name)}</span>`).join('')}
+    </div>
+    <div class="diff-bars">
+      ${stations
+        .map((st) => {
+          const v1 = top2[0]?.votes[st.id];
+          const v2 = top2[1]?.votes[st.id];
+          const w1 = typeof v1 === 'number' ? (v1 / maxVote) * 100 : 0;
+          const w2 = typeof v2 === 'number' ? (v2 / maxVote) * 100 : 0;
+          return `
+            <div class="diff-row">
+              <span style="color:${st.color};font-weight:600;">${escapeHtml(st.name)}</span>
+              <div class="diff-track">
+                <div class="diff-bar" style="width:${w1.toFixed(1)}%;background:${top2[0]?.party.color || '#38bdf8'}"></div>
+                ${top2[1] ? `<div class="diff-bar" style="width:${w2.toFixed(1)}%;background:${top2[1].party.color}"></div>` : ''}
+              </div>
+              <span class="mono muted" style="text-align:right;font-size:10px;">
+                ${typeof v1 === 'number' ? fmtNum(v1) : '—'}
+              </span>
+            </div>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+}
+
+function renderVoteCells(cand, visibleStations, scopePrefix, nextPrevVotes) {
+  return visibleStations
+    .map((st) => {
+      const v = cand.votes[st.id];
+      const cellKey = `${scopePrefix}:${cand.normName}:${st.id}`;
+      const prevV = state.prevVotes.get(cellKey);
+      let jump = 0;
+      if (typeof v === 'number') {
+        if (typeof prevV === 'number' && v > prevV) {
+          jump = v - prevV;
+        }
+        nextPrevVotes.set(cellKey, v);
+      }
+
+      const isMax =
+        typeof v === 'number' && v > 0 && cand.stats.reportingCount > 1 && v === cand.stats.max;
+      const isMin =
+        typeof v === 'number' &&
+        v > 0 &&
+        cand.stats.reportingCount > 1 &&
+        v === cand.stats.min &&
+        cand.stats.spread > 0;
+
+      const cls =
+        v === null || v === undefined ? 'empty' : isMax ? 'is-max' : isMin ? 'is-min' : '';
+      const metaSub =
+        st.id === 'ettoday' && cand.stationMeta?.ettoday
+          ? `<span class="vote-sub">引:${escapeHtml(cand.stationMeta.ettoday)}</span>`
+          : '';
+      const jumpSub = jump > 0 ? `<span class="delta-up mono">+${fmtNum(jump)}</span>` : '';
+
+      return `
+        <td class="${jump > 0 ? 'flash-cell' : ''}">
+          <span class="vote-val mono ${cls}">${fmtNum(v)}</span>
+          ${jumpSub || metaSub}
+        </td>
+      `;
+    })
+    .join('');
+}
+
+function renderMayors() {
+  const snap = state.snapshot;
+  if (!snap) {
+    els.citiesGrid.innerHTML = `<div class="empty-state">正在載入各新聞台即時開票數據…</div>`;
+    return;
+  }
+
+  const visibleStations = snap.stations.filter((s) => !state.hiddenStations.has(s.id));
+  const query = state.searchQuery.trim().toLowerCase();
+
+  const filteredCities = snap.cities.filter((city) => {
+    if (state.selectedGroup !== '全部' && city.group !== state.selectedGroup) {
+      return false;
+    }
+    if (!query) return true;
+    if (city.name.toLowerCase().includes(query)) return true;
+    return city.candidates.some((c) => c.name.toLowerCase().includes(query));
+  });
+
+  if (filteredCities.length === 0) {
+    els.citiesGrid.innerHTML = `<div class="empty-state">找不到符合「${escapeHtml(state.searchQuery)}」的縣市或候選人</div>`;
+    return;
+  }
+
+  const nextPrevVotes = new Map(state.prevVotes);
+
+  els.citiesGrid.innerHTML = filteredCities
+    .map((city) => {
+      const sortedCandidates = [...city.candidates].sort((a, b) => {
+        const vb = getMetricValue(b, state.sortMetric);
+        const va = getMetricValue(a, state.sortMetric);
+        if (vb !== va) return vb - va;
+        if (b.stats.median !== a.stats.median) return b.stats.median - a.stats.median;
+        return (a.number ?? 99) - (b.number ?? 99);
+      });
+
+      const displayCandidates = state.majorOnly
+        ? sortedCandidates.filter((c, idx) => idx < 3 || c.stats.max > 0)
+        : sortedCandidates;
+
+      const topCands = sortedCandidates.slice(0, 3);
+      const topSum = topCands.reduce(
+        (acc, c) => acc + Math.max(0, getMetricValue(c, state.sortMetric)),
+        0
+      );
+      const leader = sortedCandidates[0];
+      const prog = city.stationProgress;
+      const progText =
+        prog?.total > 0 ? `投開票所 ${fmtNum(prog.active)} / ${fmtNum(prog.total)}` : '媒體即時報票中';
+
+      const drawerOpen = state.openDrawers.has(city.id);
+      const detail = state.cityDetails.get(city.id);
+
+      const rowsHtml = displayCandidates
+        .map((cand) => {
+          const cellsHtml = renderVoteCells(cand, visibleStations, `m:${city.id}`, nextPrevVotes);
+          const wideSpread = cand.stats.spread > 15000 ? 'wide' : '';
+          return `
+            <tr>
+              <td>
+                <div class="cand-cell">
+                  <span class="cand-no">${cand.number ?? '-'}</span>
+                  <span class="party-bar" style="background:${cand.party.color}"></span>
+                  <div class="cand-name-wrap">
+                    <span class="cand-name">
+                      ${escapeHtml(cand.name)}
+                      ${cand.elected ? '<span class="elected-tag">當選</span>' : ''}
+                    </span>
+                    <span class="cand-party">${escapeHtml(cand.party.label)}</span>
+                  </div>
+                </div>
+              </td>
+              ${cellsHtml}
+              <td class="summary-cell">
+                <span class="vote-val mono">${fmtNum(cand.stats.median)}</span>
+                <span class="spread-badge mono ${wideSpread}">
+                  差 ${fmtNum(cand.stats.spread)}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      return `
+        <article class="city-card" data-city="${city.id}">
+          <div class="city-card-head">
+            <div class="city-title-group">
+              <h2 class="city-name">${escapeHtml(city.name)}</h2>
+              <span class="group-badge">${escapeHtml(city.group)}</span>
+              ${
+                leader && getMetricValue(leader, state.sortMetric) > 0
+                  ? `<span class="leader-badge">${leader.elected ? '當選' : '領先'}: ${escapeHtml(leader.name)}</span>`
+                  : ''
+              }
+            </div>
+            <div class="city-meta">
+              <span class="mono">${progText}</span>
+              <button class="drawer-btn" data-toggle-drawer="${city.id}" type="button">
+                ${drawerOpen ? '收合分析 ▲' : '走勢與台差 ▼'}
+              </button>
+            </div>
+          </div>
+
+          <div class="lead-bar-wrap">
+            <div class="lead-bar">
+              ${
+                topSum > 0
+                  ? topCands
+                      .map((c) => {
+                        const val = Math.max(0, getMetricValue(c, state.sortMetric));
+                        const pct = (val / topSum) * 100;
+                        return `<div class="lead-segment" style="width:${pct.toFixed(2)}%;background:${c.party.color}"></div>`;
+                      })
+                      .join('')
+                  : '<div class="lead-segment" style="width:100%;background:rgba(148,163,184,0.15)"></div>'
+              }
+            </div>
+            <div class="lead-legend">
+              <span>${
+                topCands
+                  .filter((c) => getMetricValue(c, state.sortMetric) > 0)
+                  .map((c) => `${escapeHtml(c.name)} ${fmtNum(getMetricValue(c, state.sortMetric))}`)
+                  .join(' ｜ ') || '尚無票數'
+              }</span>
+              <span class="mono">共 ${city.candidates.length} 名候選人</span>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="vote-table">
+              <thead>
+                <tr>
+                  <th>候選人</th>
+                  ${visibleStations
+                    .map(
+                      (st) => `
+                        <th>
+                          <span class="st-header">
+                            <span class="st-dot" style="background:${st.color}"></span>
+                            ${escapeHtml(st.name)}
+                          </span>
+                        </th>
+                      `
+                    )
+                    .join('')}
+                  <th>中位數 / 台差</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+
+          ${
+            drawerOpen
+              ? `
+                <div class="city-drawer">
+                  <div class="drawer-box">
+                    <div class="drawer-title">
+                      <span>即時得票走勢（各台中位數）</span>
+                      <span class="mono">${detail?.history?.length || 0} 點</span>
+                    </div>
+                    ${buildTrendSvg(detail?.history)}
+                  </div>
+                  <div class="drawer-box">
+                    <div class="drawer-title">
+                      <span>各新聞台報票落差比較（前兩名）</span>
+                      <span>即時並列</span>
+                    </div>
+                    ${buildStationDiffHtml(city, visibleStations)}
+                  </div>
+                </div>
+              `
+              : ''
+          }
+        </article>
+      `;
+    })
+    .join('');
+
+  state.prevVotes = nextPrevVotes;
+}
+
+function renderCouncilors() {
+  const cSnap = state.councilorSnapshot;
+  if (!cSnap) {
+    els.districtsGrid.innerHTML = `<div class="empty-state">正在載入全台 221 選區議員即時開票數據…</div>`;
+    return;
+  }
+
+  if (!state.selectedCouncilorCity) {
+    const firstActive = cSnap.cities.find((c) => c.activeDistricts > 0) || cSnap.cities[0];
+    state.selectedCouncilorCity = firstActive?.id || 'taipei';
+  }
+
+  els.councilorCityTabs.innerHTML = cSnap.cities
+    .map((city) => {
+      const active = city.id === state.selectedCouncilorCity ? 'active' : '';
+      return `
+        <button class="city-pill-btn ${active}" data-councilor-city="${city.id}" type="button">
+          <span>${escapeHtml(city.name)}</span>
+          ${
+            city.activeDistricts > 0
+              ? `<span class="city-live-badge mono">${city.activeDistricts}/${city.districtCount}</span>`
+              : `<span class="muted mono" style="font-size:10px;">${city.districtCount}</span>`
+          }
+        </button>
+      `;
+    })
+    .join('');
+
+  els.councilorStationToggles.innerHTML = cSnap.stations
+    .map((st) => {
+      const off = state.hiddenCouncilorStations.has(st.id) ? 'off' : '';
+      return `
+        <button class="station-pill-toggle ${off}" data-c-station="${st.id}" type="button">
+          <span class="station-swatch" style="background:${st.color}"></span>
+          <span>${escapeHtml(st.name)}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  const curCity = cSnap.cities.find((c) => c.id === state.selectedCouncilorCity);
+  if (!curCity) return;
+
+  if (curCity.partySeats && curCity.partySeats.length > 0) {
+    els.partySeatsBar.innerHTML = `
+      <span class="muted">目前暫列當選席次推估（總應選 ${curCity.totalQuota} 席）：</span>
+      ${curCity.partySeats
+        .map(
+          (p) => `
+            <span class="seat-chip">
+              <span class="seat-dot" style="background:${p.color}"></span>
+              <span>${escapeHtml(p.label)}</span>
+              <strong class="mono">${p.seats}</strong>
+            </span>
+          `
+        )
+        .join('')}
+    `;
+  } else {
+    els.partySeatsBar.innerHTML = `<span class="muted">${escapeHtml(curCity.name)} 議員開票席次推估：等待各選區票數進入統計（應選共 ${curCity.totalQuota || '—'} 席）</span>`;
+  }
+
+  const visibleStations = cSnap.stations.filter((s) => !state.hiddenCouncilorStations.has(s.id));
+  const query = state.councilorSearch.trim().toLowerCase();
+
+  const districts = curCity.districts.filter((d) => {
+    if (state.activeDistrictsOnly && d.totalMedianVotes <= 0) return false;
+    if (!query) return true;
+    if (d.districtName.toLowerCase().includes(query)) return true;
+    if (d.toponyms.toLowerCase().includes(query)) return true;
+    return d.candidates.some((c) => c.name.toLowerCase().includes(query));
+  });
+
+  if (districts.length === 0) {
+    els.districtsGrid.innerHTML = `<div class="empty-state">找不到符合條件的議員選區</div>`;
+    return;
+  }
+
+  const nextPrevVotes = new Map(state.prevVotes);
+  const colSpan = visibleStations.length + 2;
+
+  els.districtsGrid.innerHTML = districts
+    .map((dist) => {
+      const sorted = [...dist.candidates].sort((a, b) => {
+        const vb = getMetricValue(b, state.councilorSortMetric);
+        const va = getMetricValue(a, state.councilorSortMetric);
+        if (vb !== va) return vb - va;
+        if (b.stats.median !== a.stats.median) return b.stats.median - a.stats.median;
+        return (a.number ?? 99) - (b.number ?? 99);
+      });
+
+      const quota = dist.electedQuota || 0;
+      const prog = dist.stationProgress;
+      const progText =
+        prog?.total > 0 ? `投開票所 ${fmtNum(prog.active)} / ${fmtNum(prog.total)}` : '媒體即時報票中';
+
+      const rowsHtml = sorted
+        .map((cand, idx) => {
+          const rank = idx + 1;
+          const hasVotes = getMetricValue(cand, state.councilorSortMetric) > 0;
+          const inSafety = quota > 0 && rank <= quota && hasVotes;
+          const cellsHtml = renderVoteCells(
+            cand,
+            visibleStations,
+            `c:${dist.cityId}:${dist.districtNo}`,
+            nextPrevVotes
+          );
+
+          const rowHtml = `
+            <tr class="${inSafety ? 'in-safety-zone' : ''}">
+              <td>
+                <div class="cand-cell">
+                  <span class="cand-rank mono">${rank}</span>
+                  <span class="cand-no">${cand.number ?? '-'}</span>
+                  <span class="party-bar" style="background:${cand.party.color}"></span>
+                  <div class="cand-name-wrap">
+                    <span class="cand-name">
+                      ${escapeHtml(cand.name)}
+                      ${cand.elected ? '<span class="elected-tag">當選</span>' : ''}
+                      ${cand.womenQuota ? '<span class="women-tag">婦保</span>' : ''}
+                    </span>
+                    <span class="cand-party">${escapeHtml(cand.party.label)}</span>
+                  </div>
+                </div>
+              </td>
+              ${cellsHtml}
+              <td class="summary-cell">
+                <span class="vote-val mono">${fmtNum(cand.stats.median)}</span>
+                <span class="spread-badge mono ${cand.stats.spread > 3000 ? 'wide' : ''}">
+                  差 ${fmtNum(cand.stats.spread)}
+                </span>
+              </td>
+            </tr>
+          `;
+
+          if (quota > 0 && rank === quota && rank < sorted.length) {
+            return (
+              rowHtml +
+              `<tr class="cutoff-row"><td colspan="${colSpan}">── 應選 ${quota} 席安全門檻線 ──</td></tr>`
+            );
+          }
+          return rowHtml;
+        })
+        .join('');
+
+      return `
+        <article class="city-card">
+          <div class="city-card-head">
+            <div class="city-title-group">
+              <h2 class="city-name">${escapeHtml(dist.districtName)}</h2>
+              ${quota > 0 ? `<span class="quota-badge">應選 ${quota} 席</span>` : ''}
+              <span class="group-badge mono">共 ${dist.candidates.length} 人參選</span>
+            </div>
+            <div class="city-meta">
+              <span class="mono">${progText}</span>
+            </div>
+          </div>
+          ${
+            dist.toponyms
+              ? `<div class="toponyms-bar">涵蓋行政區：${escapeHtml(dist.toponyms)}</div>`
+              : ''
+          }
+          <div class="table-scroll">
+            <table class="vote-table">
+              <thead>
+                <tr>
+                  <th>排名 / 候選人</th>
+                  ${visibleStations
+                    .map(
+                      (st) => `
+                        <th>
+                          <span class="st-header">
+                            <span class="st-dot" style="background:${st.color}"></span>
+                            ${escapeHtml(st.name)}
+                          </span>
+                        </th>
+                      `
+                    )
+                    .join('')}
+                  <th>中位數 / 台差</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  state.prevVotes = nextPrevVotes;
+}
+
+function renderAll() {
+  renderHeaderStatus();
+  renderHealthBar();
+  renderKpiStrip();
+  if (state.activeView === 'mayors') {
+    els.mayorsView.hidden = false;
+    els.councilorsView.hidden = true;
+    renderRegionTabs();
+    renderStationToggles();
+    renderMayors();
+  } else {
+    els.mayorsView.hidden = true;
+    els.councilorsView.hidden = false;
+    renderCouncilors();
+  }
+}
+
+async function fetchCityDetail(cityId) {
+  if (state.mode !== 'server') return;
+  try {
+    const res = await fetch(`${state.apiBase}/api/votes/${encodeURIComponent(cityId)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    state.cityDetails.set(cityId, data);
+    if (state.activeView === 'mayors') renderMayors();
+  } catch {
+    // Ignore
+  }
+}
+
+function applyMayorSnapshot(snapshot) {
+  state.snapshot = snapshot;
+  renderAll();
+  for (const cityId of state.openDrawers) {
+    fetchCityDetail(cityId);
+  }
+}
+
+function applyCouncilorSnapshot(cSnapshot) {
+  state.councilorSnapshot = cSnapshot;
+  if (cSnapshot?.cities) {
+    const totalDistricts = cSnapshot.cities.reduce((a, c) => a + c.districtCount, 0);
+    els.councilorCountBadge.textContent = `${totalDistricts} 選區`;
+  }
+  renderAll();
+}
+
+let eventSource = null;
+let directTimer = null;
+
+function connectSSE() {
+  if (eventSource) eventSource.close();
+  state.sseStatus = 'connecting';
+  renderHeaderStatus();
+
+  eventSource = new EventSource(`${state.apiBase}/api/stream`);
+
+  eventSource.addEventListener('open', () => {
+    state.sseStatus = 'live';
+    renderHeaderStatus();
+  });
+
+  eventSource.addEventListener('update', (ev) => {
+    if (state.paused) return;
+    try {
+      applyMayorSnapshot(JSON.parse(ev.data));
+    } catch {
+      // Ignore
+    }
+  });
+
+  eventSource.addEventListener('councilors', (ev) => {
+    if (state.paused) return;
+    try {
+      applyCouncilorSnapshot(JSON.parse(ev.data));
+    } catch {
+      // Ignore
+    }
+  });
+
+  eventSource.addEventListener('error', () => {
+    state.sseStatus = 'error';
+    renderHeaderStatus();
+  });
+}
+
+async function runDirectPoll(forceYahoo = false) {
+  if (state.paused) return;
+  state.directPollCount++;
+  const includeYahoo = forceYahoo || state.directPollCount % 2 === 1;
+  const [m, c] = await Promise.all([
+    pollDirectMayors(state.snapshot, includeYahoo),
+    pollDirectCouncilors(state.councilorSnapshot),
+  ]);
+  state.sseStatus = 'live';
+  if (m) state.snapshot = m;
+  if (c) state.councilorSnapshot = c;
+  renderAll();
+}
+
+// Event Listeners
+els.tabMayors.addEventListener('click', () => {
+  state.activeView = 'mayors';
+  els.tabMayors.classList.add('active');
+  els.tabCouncilors.classList.remove('active');
+  renderAll();
+});
+
+els.tabCouncilors.addEventListener('click', () => {
+  state.activeView = 'councilors';
+  els.tabCouncilors.classList.add('active');
+  els.tabMayors.classList.remove('active');
+  renderAll();
+});
+
+els.regionTabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-group]');
+  if (!btn) return;
+  state.selectedGroup = btn.dataset.group;
+  renderRegionTabs();
+  renderMayors();
+});
+
+els.stationToggles.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-station]');
+  if (!btn) return;
+  const id = btn.dataset.station;
+  if (state.hiddenStations.has(id)) state.hiddenStations.delete(id);
+  else state.hiddenStations.add(id);
+  renderStationToggles();
+  renderMayors();
+});
+
+els.citiesGrid.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-toggle-drawer]');
+  if (!btn) return;
+  const cityId = btn.dataset.toggleDrawer;
+  if (state.openDrawers.has(cityId)) {
+    state.openDrawers.delete(cityId);
+    renderMayors();
+  } else {
+    state.openDrawers.add(cityId);
+    renderMayors();
+    fetchCityDetail(cityId);
+  }
+});
+
+els.searchInput.addEventListener('input', (e) => {
+  state.searchQuery = e.target.value;
+  renderMayors();
+});
+
+els.sortMetric.addEventListener('change', (e) => {
+  state.sortMetric = e.target.value;
+  renderMayors();
+});
+
+els.majorOnlyToggle.addEventListener('change', (e) => {
+  state.majorOnly = e.target.checked;
+  renderMayors();
+});
+
+els.councilorCityTabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-councilor-city]');
+  if (!btn) return;
+  state.selectedCouncilorCity = btn.dataset.councilorCity;
+  renderKpiStrip();
+  renderCouncilors();
+});
+
+els.councilorStationToggles.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-c-station]');
+  if (!btn) return;
+  const id = btn.dataset.cStation;
+  if (state.hiddenCouncilorStations.has(id)) state.hiddenCouncilorStations.delete(id);
+  else state.hiddenCouncilorStations.add(id);
+  renderCouncilors();
+});
+
+els.councilorSearchInput.addEventListener('input', (e) => {
+  state.councilorSearch = e.target.value;
+  renderCouncilors();
+});
+
+els.councilorSortMetric.addEventListener('change', (e) => {
+  state.councilorSortMetric = e.target.value;
+  renderCouncilors();
+});
+
+els.activeDistrictsOnlyToggle.addEventListener('change', (e) => {
+  state.activeDistrictsOnly = e.target.checked;
+  renderCouncilors();
+});
+
+els.togglePauseBtn.addEventListener('click', () => {
+  state.paused = !state.paused;
+  els.togglePauseBtn.textContent = state.paused ? '恢復自動更新' : '暫停自動更新';
+  renderHeaderStatus();
+});
+
+els.refreshNowBtn.addEventListener('click', async () => {
+  els.refreshNowBtn.disabled = true;
+  els.refreshNowBtn.textContent = '更新中…';
+  try {
+    if (state.mode === 'server') {
+      const res = await fetch(`${state.apiBase}/api/refresh`, { method: 'POST' });
+      if (res.ok) applyMayorSnapshot(await res.json());
+      const cRes = await fetch(`${state.apiBase}/api/councilors`);
+      if (cRes.ok) applyCouncilorSnapshot(await cRes.json());
+    } else {
+      await runDirectPoll(true);
+    }
+  } finally {
+    els.refreshNowBtn.disabled = false;
+    els.refreshNowBtn.textContent = '立即更新';
+  }
+});
+
+// Boot dual-mode
+async function boot() {
+  const params = new URLSearchParams(window.location.search);
+  const customApi = params.get('api') || '';
+  const detected = await detectMode(customApi);
+  state.mode = detected.mode;
+  state.apiBase = detected.apiBase;
+
+  if (state.mode === 'server') {
+    const [mRes, cRes] = await Promise.allSettled([
+      fetch(`${state.apiBase}/api/votes`).then((r) => r.json()),
+      fetch(`${state.apiBase}/api/councilors`).then((r) => r.json()),
+    ]);
+    if (mRes.status === 'fulfilled') applyMayorSnapshot(mRes.value);
+    if (cRes.status === 'fulfilled') applyCouncilorSnapshot(cRes.value);
+    connectSSE();
+  } else {
+    const { mayors, councilors } = await loadStaticBaselines();
+    if (mayors) state.snapshot = mayors;
+    if (councilors) state.councilorSnapshot = councilors;
+    renderAll();
+    await runDirectPoll(true);
+    directTimer = setInterval(() => runDirectPoll(false), 10000);
+  }
+}
+
+boot();

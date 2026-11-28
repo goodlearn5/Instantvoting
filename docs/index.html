@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2026 九合一選舉・多新聞台即時開票整合戰情室</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="brand-badge">LIVE 2026</div>
+          <div>
+            <h1>2026 九合一即時開票整合系統</h1>
+            <p class="subtitle">
+              同步聚合 中選會・TVBS・三立・東森・華視・ETtoday・Yahoo奇摩・壹電視（縣市長 22 縣市 ＋ 議員 221 選區）
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div id="modeBadge" class="mode-pill">偵測連線模式…</div>
+          <div id="sseStatus" class="sse-pill connecting">
+            <span class="pulse-dot"></span>
+            <span id="sseText">連線中…</span>
+            <span id="lastUpdateText" class="mono muted">--:--:--</span>
+          </div>
+          <button id="togglePauseBtn" class="btn btn-secondary" type="button">
+            暫停自動更新
+          </button>
+          <button id="refreshNowBtn" class="btn btn-primary" type="button">
+            立即更新
+          </button>
+        </div>
+      </div>
+
+      <div id="healthBar" class="health-bar" aria-label="資料來源健康狀態"></div>
+    </header>
+
+    <main class="container">
+      <div class="election-switcher" role="tablist" aria-label="選舉類別切換">
+        <button id="tabMayors" class="election-tab active" data-view="mayors" type="button">
+          縣市長開票 <span class="tab-count mono">22 縣市</span>
+        </button>
+        <button id="tabCouncilors" class="election-tab" data-view="councilors" type="button">
+          縣市議員開票 <span id="councilorCountBadge" class="tab-count mono">221 選區</span>
+        </button>
+      </div>
+
+      <section id="kpiStrip" class="kpi-strip"></section>
+
+      <!-- Mayors View -->
+      <div id="mayorsView">
+        <section class="controls-panel">
+          <div class="controls-row">
+            <div id="regionTabs" class="region-tabs" role="tablist"></div>
+            <div class="controls-right">
+              <div class="search-box">
+                <input
+                  id="searchInput"
+                  type="search"
+                  placeholder="搜尋縣市或候選人（例：台北、蔣萬安）"
+                  autocomplete="off"
+                />
+              </div>
+              <label class="select-wrap">
+                <span>排序依據</span>
+                <select id="sortMetric">
+                  <option value="median">各台中位數 (推薦)</option>
+                  <option value="cec">中選會</option>
+                  <option value="tvbs">TVBS</option>
+                  <option value="setn">三立</option>
+                  <option value="ebc">東森</option>
+                  <option value="cts">華視</option>
+                  <option value="ettoday">ETtoday</option>
+                  <option value="yahoo">Yahoo奇摩</option>
+                </select>
+              </label>
+              <label class="toggle-chip">
+                <input id="majorOnlyToggle" type="checkbox" />
+                <span>只看主要候選人（有票數 / 前 3 名）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="station-toggles-row">
+            <span class="station-toggles-label">顯示新聞台欄位：</span>
+            <div id="stationToggles" class="station-toggles"></div>
+          </div>
+        </section>
+
+        <section id="citiesGrid" class="cities-grid"></section>
+      </div>
+
+      <!-- Councilors View -->
+      <div id="councilorsView" hidden>
+        <section class="controls-panel">
+          <div id="councilorCityTabs" class="city-selector-bar"></div>
+          <div id="partySeatsBar" class="party-seats-bar"></div>
+          <div class="controls-row">
+            <div class="controls-right" style="width:100%;justify-content:space-between;">
+              <div class="controls-right">
+                <div class="search-box">
+                  <input
+                    id="councilorSearchInput"
+                    type="search"
+                    placeholder="搜尋選區、行政區或候選人（例：士林、第1選區、鄭宇恩）"
+                    autocomplete="off"
+                  />
+                </div>
+                <label class="select-wrap">
+                  <span>排序依據</span>
+                  <select id="councilorSortMetric">
+                    <option value="median">各台中位數 (推薦)</option>
+                    <option value="udn_cec">中選會/聯合報</option>
+                    <option value="tvbs">TVBS</option>
+                    <option value="setn">三立</option>
+                  </select>
+                </label>
+                <label class="toggle-chip">
+                  <input id="activeDistrictsOnlyToggle" type="checkbox" />
+                  <span>只看有開票的選區</span>
+                </label>
+              </div>
+              <div id="councilorStationToggles" class="station-toggles"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="districtsGrid" class="cities-grid"></section>
+      </div>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
