@@ -968,3 +968,244 @@ td.flash-cell {
   border: 1px dashed var(--border);
   border-radius: var(--radius);
 }
+
+/* Pin Button on Mayor / Councilor Cards */
+.pin-btn {
+  appearance: none;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pin-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.pin-btn.pinned {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+}
+
+/* Custom Dashboard Builder */
+.custom-picker-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.picker-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.dist-select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  max-width: 240px;
+}
+
+.custom-meta-row {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.custom-presets,
+.custom-layout-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scale-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.scale-wrap input[type='range'] {
+  width: 100px;
+  accent-color: var(--accent);
+}
+
+.custom-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.span-3 {
+  grid-column: span 3;
+}
+.span-4 {
+  grid-column: span 4;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-8 {
+  grid-column: span 8;
+}
+.span-12 {
+  grid-column: span 12;
+}
+
+@media (max-width: 1200px) {
+  .span-3 {
+    grid-column: span 6;
+  }
+  .span-4 {
+    grid-column: span 6;
+  }
+  .span-8 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 780px) {
+  .custom-grid {
+    grid-template-columns: 1fr;
+  }
+  .span-3,
+  .span-4,
+  .span-6,
+  .span-8,
+  .span-12 {
+    grid-column: span 1;
+  }
+  .picker-sep {
+    display: none;
+  }
+}
+
+.custom-card {
+  font-size: calc(12px * var(--card-scale, 1));
+  transition: transform 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.custom-card .city-name {
+  font-size: calc(16px * var(--card-scale, 1));
+}
+
+.custom-card .vote-table {
+  font-size: calc(12px * var(--card-scale, 1));
+}
+
+.custom-card .vote-table th,
+.custom-card .vote-table td {
+  padding: calc(7px * var(--card-scale, 1)) calc(9px * var(--card-scale, 1));
+}
+
+.custom-card .vote-table th:first-child,
+.custom-card .vote-table td:first-child {
+  min-width: calc(140px * var(--card-scale, 1));
+}
+
+.custom-card.dragging {
+  opacity: 0.45;
+  border-color: var(--accent);
+}
+
+.custom-card.drag-over {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35);
+}
+
+.widget-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #0b101b;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.custom-view.locked .widget-toolbar {
+  display: none;
+}
+
+.widget-toolbar-left,
+.widget-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 4px;
+  user-select: none;
+  font-weight: 700;
+}
+
+.drag-handle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.tool-btn {
+  appearance: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tool-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.tool-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #38bdf8;
+}
+
+.tool-btn.danger:hover {
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #f87171;
+}
+
+.tool-select {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-size: 10px;
+}
+
+.custom-scroll-box {
+  max-height: var(--card-max-h, none);
+  overflow-y: auto;
+}

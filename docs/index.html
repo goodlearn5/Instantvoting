@@ -45,6 +45,9 @@
         <button id="tabCouncilors" class="election-tab" data-view="councilors" type="button">
           縣市議員開票 <span id="councilorCountBadge" class="tab-count mono">221 選區</span>
         </button>
+        <button id="tabCustom" class="election-tab" data-view="custom" type="button">
+          自訂戰情牆 <span id="customCountBadge" class="tab-count mono">6 張</span>
+        </button>
       </div>
 
       <section id="kpiStrip" class="kpi-strip"></section>
@@ -128,6 +131,52 @@
         </section>
 
         <section id="districtsGrid" class="cities-grid"></section>
+      </div>
+
+      <!-- Custom Dashboard Builder View -->
+      <div id="customView" class="custom-view" hidden>
+        <section class="controls-panel custom-controls">
+          <div class="controls-row">
+            <div class="custom-picker-group">
+              <label class="select-wrap">
+                <span>新增市長</span>
+                <select id="addMayorSelect"></select>
+              </label>
+              <button id="addMayorBtn" class="btn btn-primary" type="button">+ 加入市長</button>
+
+              <span class="picker-sep"></span>
+
+              <label class="select-wrap">
+                <span>新增議員選區</span>
+                <select id="addCouncilorCitySelect"></select>
+              </label>
+              <select id="addCouncilorDistSelect" class="dist-select" aria-label="選擇議員選區"></select>
+              <button id="addCouncilorBtn" class="btn btn-primary" type="button">+ 加入選區</button>
+            </div>
+          </div>
+
+          <div class="controls-row custom-meta-row">
+            <div class="custom-presets">
+              <span class="station-toggles-label">快速範本：</span>
+              <button id="presetSix" class="btn" type="button">六都市長</button>
+              <button id="presetMixed" class="btn" type="button">六都＋台北/新北第1選區</button>
+              <button id="presetElected" class="btn" type="button">已當選縣市</button>
+              <button id="clearBoardBtn" class="btn" type="button">清空</button>
+            </div>
+
+            <div class="custom-layout-tools">
+              <label class="scale-wrap">
+                <span>整體縮放</span>
+                <input id="boardScaleRange" type="range" min="75" max="130" step="5" value="100" />
+                <span id="boardScaleValue" class="mono">100%</span>
+              </label>
+              <button id="lockBoardBtn" class="btn" type="button">純監看模式</button>
+              <button id="shareBoardBtn" class="btn" type="button">複製分享連結</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="customGrid" class="custom-grid"></section>
       </div>
     </main>
 

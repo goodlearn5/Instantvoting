@@ -8,10 +8,63 @@ import {
 
 const GROUPS = ['全部', '六都', '北部', '中部', '南部', '東部', '離島'];
 
+const CUSTOM_STORAGE_KEY = 'election2026_custom_board_v1';
+
+const DEFAULT_CUSTOM_BOARD = {
+  scale: 100,
+  locked: false,
+  items: [
+    { uid: 'm:taipei', type: 'mayor', cityId: 'taipei', span: 6, maxRows: 4, fontScale: 100, maxHeight: 0 },
+    { uid: 'm:new-taipei', type: 'mayor', cityId: 'new-taipei', span: 6, maxRows: 4, fontScale: 100, maxHeight: 0 },
+    { uid: 'm:taichung', type: 'mayor', cityId: 'taichung', span: 6, maxRows: 4, fontScale: 100, maxHeight: 0 },
+    { uid: 'm:kaohsiung', type: 'mayor', cityId: 'kaohsiung', span: 6, maxRows: 4, fontScale: 100, maxHeight: 0 },
+    { uid: 'c:taipei:1', type: 'councilor', cityId: 'taipei', districtNo: 1, span: 6, maxRows: 8, fontScale: 100, maxHeight: 360 },
+    { uid: 'c:new-taipei:1', type: 'councilor', cityId: 'new-taipei', districtNo: 1, span: 6, maxRows: 8, fontScale: 100, maxHeight: 360 },
+  ],
+};
+
+function loadInitialCustomBoard() {
+  try {
+    if (window.location.hash.startsWith('#board=')) {
+      const encoded = window.location.hash.slice('#board='.length);
+      const json = decodeURIComponent(escape(atob(encoded)));
+      const parsed = JSON.parse(json);
+      if (parsed && Array.isArray(parsed.items)) {
+        return {
+          scale: Number(parsed.scale) || 100,
+          locked: Boolean(parsed.locked),
+          items: parsed.items,
+          fromHash: true,
+        };
+      }
+    }
+  } catch {
+    // Ignore malformed hash
+  }
+  try {
+    const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items)) {
+        return {
+          scale: Number(parsed.scale) || 100,
+          locked: Boolean(parsed.locked),
+          items: parsed.items,
+        };
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return structuredClone(DEFAULT_CUSTOM_BOARD);
+}
+
+const initialBoard = loadInitialCustomBoard();
+
 const state = {
   mode: 'detecting', // 'server' | 'static'
   apiBase: '',
-  activeView: 'mayors', // 'mayors' | 'councilors'
+  activeView: initialBoard.fromHash ? 'custom' : 'mayors', // 'mayors' | 'councilors' | 'custom'
   snapshot: null,
   councilorSnapshot: null,
   paused: false,
@@ -30,6 +83,14 @@ const state = {
   hiddenCouncilorStations: new Set(),
   sseStatus: 'connecting',
   directPollCount: 0,
+  customBoard: {
+    scale: initialBoard.scale,
+    locked: initialBoard.locked,
+    items: initialBoard.items,
+  },
+  isDragging: false,
+  dragSourceUid: null,
+  pickersInitialized: false,
 };
 
 const els = {
@@ -42,10 +103,13 @@ const els = {
   healthBar: document.getElementById('healthBar'),
   tabMayors: document.getElementById('tabMayors'),
   tabCouncilors: document.getElementById('tabCouncilors'),
+  tabCustom: document.getElementById('tabCustom'),
   councilorCountBadge: document.getElementById('councilorCountBadge'),
+  customCountBadge: document.getElementById('customCountBadge'),
   kpiStrip: document.getElementById('kpiStrip'),
   mayorsView: document.getElementById('mayorsView'),
   councilorsView: document.getElementById('councilorsView'),
+  customView: document.getElementById('customView'),
   regionTabs: document.getElementById('regionTabs'),
   searchInput: document.getElementById('searchInput'),
   sortMetric: document.getElementById('sortMetric'),
@@ -59,7 +123,63 @@ const els = {
   activeDistrictsOnlyToggle: document.getElementById('activeDistrictsOnlyToggle'),
   councilorStationToggles: document.getElementById('councilorStationToggles'),
   districtsGrid: document.getElementById('districtsGrid'),
+  addMayorSelect: document.getElementById('addMayorSelect'),
+  addMayorBtn: document.getElementById('addMayorBtn'),
+  addCouncilorCitySelect: document.getElementById('addCouncilorCitySelect'),
+  addCouncilorDistSelect: document.getElementById('addCouncilorDistSelect'),
+  addCouncilorBtn: document.getElementById('addCouncilorBtn'),
+  presetSix: document.getElementById('presetSix'),
+  presetMixed: document.getElementById('presetMixed'),
+  presetElected: document.getElementById('presetElected'),
+  clearBoardBtn: document.getElementById('clearBoardBtn'),
+  boardScaleRange: document.getElementById('boardScaleRange'),
+  boardScaleValue: document.getElementById('boardScaleValue'),
+  lockBoardBtn: document.getElementById('lockBoardBtn'),
+  shareBoardBtn: document.getElementById('shareBoardBtn'),
+  customGrid: document.getElementById('customGrid'),
 };
+
+function saveCustomBoard() {
+  try {
+    localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(state.customBoard));
+  } catch {
+    // Ignore storage quota error
+  }
+  els.customCountBadge.textContent = `${state.customBoard.items.length} 張`;
+}
+
+function makeItemUid(type, cityId, districtNo) {
+  return type === 'mayor' ? `m:${cityId}` : `c:${cityId}:${districtNo}`;
+}
+
+function isPinned(type, cityId, districtNo) {
+  const uid = makeItemUid(type, cityId, districtNo);
+  return state.customBoard.items.some((it) => it.uid === uid);
+}
+
+function togglePinItem(type, cityId, districtNo = null) {
+  const uid = makeItemUid(type, cityId, districtNo);
+  const idx = state.customBoard.items.findIndex((it) => it.uid === uid);
+  if (idx > -1) {
+    state.customBoard.items.splice(idx, 1);
+  } else {
+    state.customBoard.items.push(
+      type === 'mayor'
+        ? { uid, type: 'mayor', cityId, span: 6, maxRows: 4, fontScale: 100, maxHeight: 0 }
+        : {
+            uid,
+            type: 'councilor',
+            cityId,
+            districtNo: Number(districtNo),
+            span: 6,
+            maxRows: 8,
+            fontScale: 100,
+            maxHeight: 360,
+          }
+    );
+  }
+  saveCustomBoard();
+}
 
 function fmtNum(val) {
   if (val === null || val === undefined || !Number.isFinite(val)) return '—';
@@ -143,10 +263,17 @@ function renderHeaderStatus() {
 }
 
 function renderHealthBar() {
-  const health =
-    state.activeView === 'councilors'
-      ? state.councilorSnapshot?.health || []
-      : state.snapshot?.health || [];
+  let health = [];
+  if (state.activeView === 'councilors') {
+    health = state.councilorSnapshot?.health || [];
+  } else if (state.activeView === 'custom') {
+    health = [
+      ...(state.snapshot?.health || []),
+      ...(state.councilorSnapshot?.health || []),
+    ];
+  } else {
+    health = state.snapshot?.health || [];
+  }
   els.healthBar.innerHTML = health
     .map((h) => {
       const timeStr = h.lastSuccessAt ? fmtTime(h.lastSuccessAt) : '尚未完成';
@@ -165,6 +292,40 @@ function renderHealthBar() {
 }
 
 function renderKpiStrip() {
+  if (state.activeView === 'custom') {
+    const items = state.customBoard.items;
+    const mayorCards = items.filter((x) => x.type === 'mayor').length;
+    const councilorCards = items.filter((x) => x.type === 'councilor').length;
+    const snap = state.snapshot;
+    const electedCount = (snap?.cities || []).filter((c) =>
+      c.candidates.some((x) => x.elected)
+    ).length;
+
+    els.kpiStrip.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">自訂戰情牆卡片數</div>
+        <div class="kpi-value mono">${items.length} 張 <span class="muted" style="font-size:12px;">(${mayorCards} 市長 ＋ ${councilorCards} 議員區)</span></div>
+        <div class="kpi-sub">支援任意寬度、高度、字體縮放與拖曳排序</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">目前版面設定</div>
+        <div class="kpi-value mono">縮放 ${state.customBoard.scale}% ・ ${state.customBoard.locked ? '純監看鎖定' : '可編輯'}</div>
+        <div class="kpi-sub">設定自動儲存於本機瀏覽器</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">全台市長已當選進度</div>
+        <div class="kpi-value mono">${electedCount} / ${snap?.cities?.length || 22} 縣市</div>
+        <div class="kpi-sub">也可在「縣市長 / 議員」分頁一鍵 📌 釘選到此牆</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">即時更新狀態</div>
+        <div class="kpi-value">${state.mode === 'server' ? 'SSE 秒級推播' : '瀏覽器直連 10s'}</div>
+        <div class="kpi-sub">最新數據時間：${fmtTime(snap?.updatedAt)}</div>
+      </div>
+    `;
+    return;
+  }
+
   if (state.activeView === 'councilors') {
     const cSnap = state.councilorSnapshot;
     if (!cSnap) return;
@@ -531,6 +692,9 @@ function renderMayors() {
             </div>
             <div class="city-meta">
               ${progHtml}
+              <button class="pin-btn ${isPinned('mayor', city.id) ? 'pinned' : ''}" data-pin-mayor="${city.id}" type="button">
+                ${isPinned('mayor', city.id) ? '✓ 已釘選' : '📌 戰情牆'}
+              </button>
               <button class="drawer-btn" data-toggle-drawer="${city.id}" type="button">
                 ${drawerOpen ? '收合分析 ▲' : '走勢與台差 ▼'}
               </button>
@@ -787,6 +951,9 @@ function renderCouncilors() {
             </div>
             <div class="city-meta">
               ${progHtml}
+              <button class="pin-btn ${isPinned('councilor', dist.cityId, dist.districtNo) ? 'pinned' : ''}" data-pin-councilor="${dist.cityId}:${dist.districtNo}" type="button">
+                ${isPinned('councilor', dist.cityId, dist.districtNo) ? '✓ 已釘選' : '📌 戰情牆'}
+              </button>
             </div>
           </div>
           ${
@@ -827,20 +994,340 @@ function renderCouncilors() {
   state.prevVotes = nextPrevVotes;
 }
 
+function populateCouncilorDistOptions(cityId) {
+  const cSnap = state.councilorSnapshot;
+  if (!cSnap) return;
+  const city = cSnap.cities.find((c) => c.id === cityId) || cSnap.cities[0];
+  if (!city) return;
+  const prevVal = els.addCouncilorDistSelect.value;
+  els.addCouncilorDistSelect.innerHTML = city.districts
+    .map(
+      (d) =>
+        `<option value="${d.districtNo}">${escapeHtml(d.districtName)}${d.toponyms ? ` (${escapeHtml(d.toponyms)})` : ''}</option>`
+    )
+    .join('');
+  if (prevVal && city.districts.some((d) => String(d.districtNo) === prevVal)) {
+    els.addCouncilorDistSelect.value = prevVal;
+  }
+}
+
+function populateCustomPickers() {
+  if (state.snapshot && els.addMayorSelect.options.length === 0) {
+    els.addMayorSelect.innerHTML = state.snapshot.cities
+      .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+      .join('');
+  }
+  if (state.councilorSnapshot && els.addCouncilorCitySelect.options.length === 0) {
+    els.addCouncilorCitySelect.innerHTML = state.councilorSnapshot.cities
+      .map((c) => `<option value="${c.id}">${escapeHtml(c.name)} (${c.districtCount}區)</option>`)
+      .join('');
+    populateCouncilorDistOptions(els.addCouncilorCitySelect.value);
+  }
+}
+
+function renderCustomBoard() {
+  if (state.isDragging) return;
+  populateCustomPickers();
+  els.customCountBadge.textContent = `${state.customBoard.items.length} 張`;
+  els.boardScaleRange.value = String(state.customBoard.scale);
+  els.boardScaleValue.textContent = `${state.customBoard.scale}%`;
+  els.lockBoardBtn.textContent = state.customBoard.locked ? '解除鎖定編輯' : '純監看模式';
+  els.customView.classList.toggle('locked', state.customBoard.locked);
+
+  const items = state.customBoard.items;
+  if (items.length === 0) {
+    els.customGrid.innerHTML = `<div class="empty-state">目前自訂戰情牆是空的，請從上方挑選「市長」或「議員選區」加入，或直接點快速範本！</div>`;
+    return;
+  }
+
+  const snap = state.snapshot;
+  const cSnap = state.councilorSnapshot;
+  const mayorStations = (snap?.stations || []).filter((s) => !state.hiddenStations.has(s.id));
+  const councilorStations = (cSnap?.stations || []).filter(
+    (s) => !state.hiddenCouncilorStations.has(s.id)
+  );
+  const nextPrevVotes = new Map(state.prevVotes);
+
+  els.customGrid.innerHTML = items
+    .map((item, idx) => {
+      const span = [3, 4, 6, 8, 12].includes(item.span) ? item.span : 6;
+      const fontScale = Number(item.fontScale) || 100;
+      const combinedScale = ((state.customBoard.scale || 100) * fontScale) / 10000;
+      const maxH = Number(item.maxHeight) || 0;
+      const styleAttr = `--card-scale:${combinedScale.toFixed(3)};${maxH > 0 ? `--card-max-h:${maxH}px;` : ''}`;
+
+      const toolbarHtml = `
+        <div class="widget-toolbar">
+          <div class="widget-toolbar-left">
+            <span class="drag-handle" title="拖曳調整順序">⋮⋮</span>
+            ${[
+              [3, '1/4'],
+              [4, '1/3'],
+              [6, '1/2'],
+              [8, '2/3'],
+              [12, '整排'],
+            ]
+              .map(
+                ([s, label]) =>
+                  `<button class="tool-btn ${span === s ? 'active' : ''}" data-span="${item.uid}:${s}" type="button">${label}</button>`
+              )
+              .join('')}
+            <select class="tool-select" data-rows="${item.uid}" title="顯示候選人數">
+              ${[
+                [2, '前2名'],
+                [4, '前4名'],
+                [6, '前6名'],
+                [10, '前10名'],
+                [0, '全部'],
+              ]
+                .map(
+                  ([r, label]) =>
+                    `<option value="${r}" ${(item.maxRows ?? 0) === r ? 'selected' : ''}>${label}</option>`
+                )
+                .join('')}
+            </select>
+            <select class="tool-select" data-height="${item.uid}" title="卡片高度">
+              ${[
+                [0, '自動高'],
+                [260, '矮 (260px)'],
+                [360, '中 (360px)'],
+                [520, '高 (520px)'],
+              ]
+                .map(
+                  ([h, label]) =>
+                    `<option value="${h}" ${maxH === h ? 'selected' : ''}>${label}</option>`
+                )
+                .join('')}
+            </select>
+          </div>
+          <div class="widget-toolbar-right">
+            <button class="tool-btn" data-zoom="${item.uid}:-10" type="button" title="縮小字體">A-</button>
+            <button class="tool-btn" data-zoom="${item.uid}:10" type="button" title="放大字體">A+</button>
+            <button class="tool-btn" data-move="${item.uid}:-1" type="button" ${idx === 0 ? 'disabled' : ''} title="往前移">◀</button>
+            <button class="tool-btn" data-move="${item.uid}:1" type="button" ${idx === items.length - 1 ? 'disabled' : ''} title="往後移">▶</button>
+            <button class="tool-btn danger" data-remove="${item.uid}" type="button" title="移除卡片">✕</button>
+          </div>
+        </div>
+      `;
+
+      if (item.type === 'mayor') {
+        const city = snap?.cities?.find((c) => c.id === item.cityId);
+        if (!city) {
+          return `<article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="true" data-uid="${item.uid}">${toolbarHtml}<div class="empty-state">載入 ${escapeHtml(item.cityId)} 中…</div></article>`;
+        }
+        const sorted = [...city.candidates].sort((a, b) => {
+          const vb = getMetricValue(b, state.sortMetric);
+          const va = getMetricValue(a, state.sortMetric);
+          if (vb !== va) return vb - va;
+          return b.stats.median - a.stats.median;
+        });
+        const visibleCands = item.maxRows > 0 ? sorted.slice(0, item.maxRows) : sorted;
+        const leader = sorted[0];
+        const electedWinner = sorted.find((c) => c.elected);
+        const progHtml = formatStationProgress(
+          city.stationProgress,
+          city.castedVotes,
+          city.totalMedianVotes,
+          state.mode,
+          snap.stationProgressUpdatedAt || snap.snapshotUpdatedAt
+        );
+
+        const rowsHtml = visibleCands
+          .map((cand) => {
+            const cellsHtml = renderVoteCells(cand, mayorStations, `x:${item.uid}`, nextPrevVotes);
+            return `
+              <tr class="${cand.elected ? 'is-elected' : ''}">
+                <td>
+                  <div class="cand-cell">
+                    <span class="cand-no">${cand.number ?? '-'}</span>
+                    <span class="party-bar" style="background:${cand.party.color}"></span>
+                    <div class="cand-name-wrap">
+                      <span class="cand-name">
+                        ${escapeHtml(cand.name)}
+                        ${cand.elected ? '<span class="elected-tag">當選</span>' : ''}
+                      </span>
+                      <span class="cand-party">${escapeHtml(cand.party.label)}</span>
+                    </div>
+                  </div>
+                </td>
+                ${cellsHtml}
+                <td class="summary-cell">
+                  <span class="vote-val mono">${fmtNum(cand.stats.median)}</span>
+                  <span class="spread-badge mono ${cand.stats.spread > 15000 ? 'wide' : ''}">差 ${fmtNum(cand.stats.spread)}</span>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        return `
+          <article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="${!state.customBoard.locked}" data-uid="${item.uid}">
+            ${toolbarHtml}
+            <div class="city-card-head">
+              <div class="city-title-group">
+                <h2 class="city-name">${escapeHtml(city.name)}長</h2>
+                <span class="group-badge">市長</span>
+                ${
+                  electedWinner
+                    ? `<span class="elected-header-badge">當選：${escapeHtml(electedWinner.name)}</span>`
+                    : leader && getMetricValue(leader, state.sortMetric) > 0
+                      ? `<span class="leader-badge">領先：${escapeHtml(leader.name)}</span>`
+                      : ''
+                }
+              </div>
+              <div class="city-meta">${progHtml}</div>
+            </div>
+            <div class="table-scroll ${maxH > 0 ? 'custom-scroll-box' : ''}">
+              <table class="vote-table">
+                <thead>
+                  <tr>
+                    <th>候選人</th>
+                    ${mayorStations
+                      .map(
+                        (st) => `<th><span class="st-header"><span class="st-dot" style="background:${st.color}"></span>${escapeHtml(st.name)}</span></th>`
+                      )
+                      .join('')}
+                    <th>中位數 / 台差</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </article>
+        `;
+      }
+
+      // Councilor district widget
+      const cCity = cSnap?.cities?.find((c) => c.id === item.cityId);
+      const dist = cCity?.districts?.find((d) => d.districtNo === Number(item.districtNo));
+      if (!dist) {
+        return `<article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="true" data-uid="${item.uid}">${toolbarHtml}<div class="empty-state">載入議員選區中…</div></article>`;
+      }
+
+      const sorted = [...dist.candidates].sort((a, b) => {
+        const vb = getMetricValue(b, state.councilorSortMetric);
+        const va = getMetricValue(a, state.councilorSortMetric);
+        if (vb !== va) return vb - va;
+        return b.stats.median - a.stats.median;
+      });
+      const visibleCands = item.maxRows > 0 ? sorted.slice(0, item.maxRows) : sorted;
+      const quota = dist.electedQuota || 0;
+      const colSpan = councilorStations.length + 2;
+      const progHtml = formatStationProgress(
+        dist.stationProgress,
+        dist.castedVotes,
+        dist.totalMedianVotes,
+        state.mode,
+        cSnap.stationProgressUpdatedAt || cSnap.snapshotUpdatedAt
+      );
+
+      const rowsHtml = visibleCands
+        .map((cand, cIdx) => {
+          const rank = cIdx + 1;
+          const hasVotes = getMetricValue(cand, state.councilorSortMetric) > 0;
+          const inSafety = quota > 0 && rank <= quota && hasVotes;
+          const cellsHtml = renderVoteCells(cand, councilorStations, `x:${item.uid}`, nextPrevVotes);
+          const rowClasses = [
+            cand.elected ? 'is-elected' : '',
+            inSafety ? 'in-safety-zone' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const rowHtml = `
+            <tr class="${rowClasses}">
+              <td>
+                <div class="cand-cell">
+                  <span class="cand-rank mono">${rank}</span>
+                  <span class="cand-no">${cand.number ?? '-'}</span>
+                  <span class="party-bar" style="background:${cand.party.color}"></span>
+                  <div class="cand-name-wrap">
+                    <span class="cand-name">
+                      ${escapeHtml(cand.name)}
+                      ${cand.elected ? '<span class="elected-tag">當選</span>' : ''}
+                      ${cand.womenQuota ? '<span class="women-tag">婦保</span>' : ''}
+                    </span>
+                    <span class="cand-party">${escapeHtml(cand.party.label)}</span>
+                  </div>
+                </div>
+              </td>
+              ${cellsHtml}
+              <td class="summary-cell">
+                <span class="vote-val mono">${fmtNum(cand.stats.median)}</span>
+                <span class="spread-badge mono ${cand.stats.spread > 3000 ? 'wide' : ''}">差 ${fmtNum(cand.stats.spread)}</span>
+              </td>
+            </tr>
+          `;
+          if (quota > 0 && rank === quota && rank < visibleCands.length) {
+            return (
+              rowHtml +
+              `<tr class="cutoff-row"><td colspan="${colSpan}">── 應選 ${quota} 席安全門檻線 ──</td></tr>`
+            );
+          }
+          return rowHtml;
+        })
+        .join('');
+
+      return `
+        <article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="${!state.customBoard.locked}" data-uid="${item.uid}">
+          ${toolbarHtml}
+          <div class="city-card-head">
+            <div class="city-title-group">
+              <h2 class="city-name">${escapeHtml(dist.districtName)}</h2>
+              <span class="group-badge">議員</span>
+              ${quota > 0 ? `<span class="quota-badge">應選 ${quota} 席</span>` : ''}
+            </div>
+            <div class="city-meta">${progHtml}</div>
+          </div>
+          ${dist.toponyms ? `<div class="toponyms-bar">${escapeHtml(dist.toponyms)}</div>` : ''}
+          <div class="table-scroll ${maxH > 0 ? 'custom-scroll-box' : ''}">
+            <table class="vote-table">
+              <thead>
+                <tr>
+                  <th>排名 / 候選人</th>
+                  ${councilorStations
+                    .map(
+                      (st) => `<th><span class="st-header"><span class="st-dot" style="background:${st.color}"></span>${escapeHtml(st.name)}</span></th>`
+                    )
+                    .join('')}
+                  <th>中位數 / 台差</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  state.prevVotes = nextPrevVotes;
+}
+
+function switchView(view) {
+  state.activeView = view;
+  els.tabMayors.classList.toggle('active', view === 'mayors');
+  els.tabCouncilors.classList.toggle('active', view === 'councilors');
+  els.tabCustom.classList.toggle('active', view === 'custom');
+  renderAll();
+}
+
 function renderAll() {
   renderHeaderStatus();
   renderHealthBar();
   renderKpiStrip();
+  els.customCountBadge.textContent = `${state.customBoard.items.length} 張`;
+  els.mayorsView.hidden = state.activeView !== 'mayors';
+  els.councilorsView.hidden = state.activeView !== 'councilors';
+  els.customView.hidden = state.activeView !== 'custom';
+
   if (state.activeView === 'mayors') {
-    els.mayorsView.hidden = false;
-    els.councilorsView.hidden = true;
     renderRegionTabs();
     renderStationToggles();
     renderMayors();
-  } else {
-    els.mayorsView.hidden = true;
-    els.councilorsView.hidden = false;
+  } else if (state.activeView === 'councilors') {
     renderCouncilors();
+  } else {
+    renderCustomBoard();
   }
 }
 
@@ -945,19 +1432,9 @@ async function runDirectPoll(forceYahoo = false) {
 }
 
 // Event Listeners
-els.tabMayors.addEventListener('click', () => {
-  state.activeView = 'mayors';
-  els.tabMayors.classList.add('active');
-  els.tabCouncilors.classList.remove('active');
-  renderAll();
-});
-
-els.tabCouncilors.addEventListener('click', () => {
-  state.activeView = 'councilors';
-  els.tabCouncilors.classList.add('active');
-  els.tabMayors.classList.remove('active');
-  renderAll();
-});
+els.tabMayors.addEventListener('click', () => switchView('mayors'));
+els.tabCouncilors.addEventListener('click', () => switchView('councilors'));
+els.tabCustom.addEventListener('click', () => switchView('custom'));
 
 els.regionTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-group]');
@@ -978,6 +1455,12 @@ els.stationToggles.addEventListener('click', (e) => {
 });
 
 els.citiesGrid.addEventListener('click', (e) => {
+  const pinBtn = e.target.closest('[data-pin-mayor]');
+  if (pinBtn) {
+    togglePinItem('mayor', pinBtn.dataset.pinMayor);
+    renderMayors();
+    return;
+  }
   const btn = e.target.closest('[data-toggle-drawer]');
   if (!btn) return;
   const cityId = btn.dataset.toggleDrawer;
@@ -989,6 +1472,269 @@ els.citiesGrid.addEventListener('click', (e) => {
     renderMayors();
     fetchCityDetail(cityId);
   }
+});
+
+els.districtsGrid.addEventListener('click', (e) => {
+  const pinBtn = e.target.closest('[data-pin-councilor]');
+  if (!pinBtn) return;
+  const [cityId, distNo] = pinBtn.dataset.pinCouncilor.split(':');
+  togglePinItem('councilor', cityId, Number(distNo));
+  renderCouncilors();
+});
+
+// Custom Dashboard Pickers & Presets
+els.addCouncilorCitySelect.addEventListener('change', (e) => {
+  populateCouncilorDistOptions(e.target.value);
+});
+
+els.addMayorBtn.addEventListener('click', () => {
+  const cityId = els.addMayorSelect.value;
+  if (!cityId) return;
+  const uid = makeItemUid('mayor', cityId);
+  if (!state.customBoard.items.some((x) => x.uid === uid)) {
+    state.customBoard.items.push({
+      uid,
+      type: 'mayor',
+      cityId,
+      span: 6,
+      maxRows: 4,
+      fontScale: 100,
+      maxHeight: 0,
+    });
+    saveCustomBoard();
+    renderAll();
+  }
+});
+
+els.addCouncilorBtn.addEventListener('click', () => {
+  const cityId = els.addCouncilorCitySelect.value;
+  const districtNo = Number(els.addCouncilorDistSelect.value);
+  if (!cityId || !districtNo) return;
+  const uid = makeItemUid('councilor', cityId, districtNo);
+  if (!state.customBoard.items.some((x) => x.uid === uid)) {
+    state.customBoard.items.push({
+      uid,
+      type: 'councilor',
+      cityId,
+      districtNo,
+      span: 6,
+      maxRows: 8,
+      fontScale: 100,
+      maxHeight: 360,
+    });
+    saveCustomBoard();
+    renderAll();
+  }
+});
+
+els.presetSix.addEventListener('click', () => {
+  const sixIds = ['taipei', 'new-taipei', 'taoyuan', 'taichung', 'tainan', 'kaohsiung'];
+  state.customBoard.items = sixIds.map((cityId) => ({
+    uid: `m:${cityId}`,
+    type: 'mayor',
+    cityId,
+    span: 4,
+    maxRows: 3,
+    fontScale: 95,
+    maxHeight: 0,
+  }));
+  saveCustomBoard();
+  renderAll();
+});
+
+els.presetMixed.addEventListener('click', () => {
+  state.customBoard.items = structuredClone(DEFAULT_CUSTOM_BOARD.items);
+  saveCustomBoard();
+  renderAll();
+});
+
+els.presetElected.addEventListener('click', () => {
+  const elected = (state.snapshot?.cities || []).filter((c) =>
+    c.candidates.some((x) => x.elected)
+  );
+  if (elected.length === 0) return;
+  state.customBoard.items = elected.map((c) => ({
+    uid: `m:${c.id}`,
+    type: 'mayor',
+    cityId: c.id,
+    span: 4,
+    maxRows: 3,
+    fontScale: 100,
+    maxHeight: 0,
+  }));
+  saveCustomBoard();
+  renderAll();
+});
+
+els.clearBoardBtn.addEventListener('click', () => {
+  state.customBoard.items = [];
+  saveCustomBoard();
+  renderAll();
+});
+
+els.boardScaleRange.addEventListener('input', (e) => {
+  state.customBoard.scale = Number(e.target.value) || 100;
+  saveCustomBoard();
+  renderCustomBoard();
+  renderKpiStrip();
+});
+
+els.lockBoardBtn.addEventListener('click', () => {
+  state.customBoard.locked = !state.customBoard.locked;
+  saveCustomBoard();
+  renderCustomBoard();
+  renderKpiStrip();
+});
+
+els.shareBoardBtn.addEventListener('click', async () => {
+  try {
+    const json = JSON.stringify({
+      scale: state.customBoard.scale,
+      locked: state.customBoard.locked,
+      items: state.customBoard.items,
+    });
+    const encoded = btoa(unescape(encodeURIComponent(json)));
+    const url = `${window.location.origin}${window.location.pathname}#board=${encoded}`;
+    window.history.replaceState(null, '', `#board=${encoded}`);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    }
+    const orig = els.shareBoardBtn.textContent;
+    els.shareBoardBtn.textContent = '✓ 已複製連結';
+    setTimeout(() => {
+      els.shareBoardBtn.textContent = orig;
+    }, 1800);
+  } catch {
+    // Fallback ignored
+  }
+});
+
+// Custom Grid Controls & Drag-and-Drop
+els.customGrid.addEventListener('click', (e) => {
+  const spanBtn = e.target.closest('[data-span]');
+  if (spanBtn) {
+    const [uid, spanStr] = [
+      spanBtn.dataset.span.slice(0, spanBtn.dataset.span.lastIndexOf(':')),
+      spanBtn.dataset.span.slice(spanBtn.dataset.span.lastIndexOf(':') + 1),
+    ];
+    const item = state.customBoard.items.find((x) => x.uid === uid);
+    if (item) {
+      item.span = Number(spanStr);
+      saveCustomBoard();
+      renderCustomBoard();
+    }
+    return;
+  }
+
+  const zoomBtn = e.target.closest('[data-zoom]');
+  if (zoomBtn) {
+    const splitAt = zoomBtn.dataset.zoom.lastIndexOf(':');
+    const uid = zoomBtn.dataset.zoom.slice(0, splitAt);
+    const delta = Number(zoomBtn.dataset.zoom.slice(splitAt + 1));
+    const item = state.customBoard.items.find((x) => x.uid === uid);
+    if (item) {
+      item.fontScale = Math.min(140, Math.max(75, (item.fontScale || 100) + delta));
+      saveCustomBoard();
+      renderCustomBoard();
+    }
+    return;
+  }
+
+  const moveBtn = e.target.closest('[data-move]');
+  if (moveBtn) {
+    const splitAt = moveBtn.dataset.move.lastIndexOf(':');
+    const uid = moveBtn.dataset.move.slice(0, splitAt);
+    const dir = Number(moveBtn.dataset.move.slice(splitAt + 1));
+    const idx = state.customBoard.items.findIndex((x) => x.uid === uid);
+    const targetIdx = idx + dir;
+    if (idx > -1 && targetIdx >= 0 && targetIdx < state.customBoard.items.length) {
+      const [moved] = state.customBoard.items.splice(idx, 1);
+      state.customBoard.items.splice(targetIdx, 0, moved);
+      saveCustomBoard();
+      renderCustomBoard();
+    }
+    return;
+  }
+
+  const rmBtn = e.target.closest('[data-remove]');
+  if (rmBtn) {
+    const uid = rmBtn.dataset.remove;
+    state.customBoard.items = state.customBoard.items.filter((x) => x.uid !== uid);
+    saveCustomBoard();
+    renderAll();
+  }
+});
+
+els.customGrid.addEventListener('change', (e) => {
+  const rowsSel = e.target.closest('[data-rows]');
+  if (rowsSel) {
+    const item = state.customBoard.items.find((x) => x.uid === rowsSel.dataset.rows);
+    if (item) {
+      item.maxRows = Number(rowsSel.value);
+      saveCustomBoard();
+      renderCustomBoard();
+    }
+    return;
+  }
+  const heightSel = e.target.closest('[data-height]');
+  if (heightSel) {
+    const item = state.customBoard.items.find((x) => x.uid === heightSel.dataset.height);
+    if (item) {
+      item.maxHeight = Number(heightSel.value);
+      saveCustomBoard();
+      renderCustomBoard();
+    }
+  }
+});
+
+els.customGrid.addEventListener('dragstart', (e) => {
+  const card = e.target.closest('.custom-card[data-uid]');
+  if (!card || state.customBoard.locked) return;
+  state.isDragging = true;
+  state.dragSourceUid = card.dataset.uid;
+  card.classList.add('dragging');
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', card.dataset.uid);
+  }
+});
+
+els.customGrid.addEventListener('dragover', (e) => {
+  if (!state.isDragging) return;
+  e.preventDefault();
+  const card = e.target.closest('.custom-card[data-uid]');
+  els.customGrid.querySelectorAll('.drag-over').forEach((el) => el.classList.remove('drag-over'));
+  if (card && card.dataset.uid !== state.dragSourceUid) {
+    card.classList.add('drag-over');
+  }
+});
+
+els.customGrid.addEventListener('drop', (e) => {
+  if (!state.isDragging) return;
+  e.preventDefault();
+  const targetCard = e.target.closest('.custom-card[data-uid]');
+  const srcUid = state.dragSourceUid;
+  const dstUid = targetCard?.dataset.uid;
+  if (srcUid && dstUid && srcUid !== dstUid) {
+    const fromIdx = state.customBoard.items.findIndex((x) => x.uid === srcUid);
+    const toIdx = state.customBoard.items.findIndex((x) => x.uid === dstUid);
+    if (fromIdx > -1 && toIdx > -1) {
+      const [moved] = state.customBoard.items.splice(fromIdx, 1);
+      state.customBoard.items.splice(toIdx, 0, moved);
+      saveCustomBoard();
+    }
+  }
+  state.isDragging = false;
+  state.dragSourceUid = null;
+  renderCustomBoard();
+});
+
+els.customGrid.addEventListener('dragend', () => {
+  state.isDragging = false;
+  state.dragSourceUid = null;
+  els.customGrid
+    .querySelectorAll('.dragging, .drag-over')
+    .forEach((el) => el.classList.remove('dragging', 'drag-over'));
 });
 
 els.searchInput.addEventListener('input', (e) => {
@@ -1064,6 +1810,10 @@ els.refreshNowBtn.addEventListener('click', async () => {
 
 // Boot dual-mode
 async function boot() {
+  els.tabMayors.classList.toggle('active', state.activeView === 'mayors');
+  els.tabCouncilors.classList.toggle('active', state.activeView === 'councilors');
+  els.tabCustom.classList.toggle('active', state.activeView === 'custom');
+
   const params = new URLSearchParams(window.location.search);
   const customApi = params.get('api') || '';
   const detected = await detectMode(customApi);
