@@ -1,0 +1,78 @@
+{
+  "updatedAt": 1795958970055,
+  "activeProfile": "national-next",
+  "electionStatus": "countdown",
+  "bannerText": "2026 九合一選舉已全數開票完成並封存；系統已切換至 2028 總統＋立委大選備戰模式，可於後台啟動即時模擬演練或編輯名單。",
+  "targetDate": "2028-01-15T16:00:00+08:00",
+  "pollingConfig": {
+    "fastMs": 5000,
+    "slowMs": 20000,
+    "councilorMs": 10000,
+    "paused": false
+  },
+  "stations": [
+    {
+      "id": "cec",
+      "name": "中選會",
+      "color": "#f59e0b",
+      "official": true,
+      "scope": "both"
+    },
+    {
+      "id": "tvbs",
+      "name": "TVBS",
+      "color": "#3b82f6",
+      "official": false,
+      "scope": "both"
+    },
+    {
+      "id": "setn",
+      "name": "三立",
+      "color": "#10b981",
+      "official": false,
+      "scope": "both"
+    },
+    {
+      "id": "ebc",
+      "name": "東森",
+      "color": "#ef4444",
+      "official": false,
+      "scope": "both"
+    },
+    {
+      "id": "cts",
+      "name": "華視",
+      "color": "#8b5cf6",
+      "official": false,
+      "scope": "both"
+    },
+    {
+      "id": "ftv",
+      "name": "民視",
+      "color": "#22c55e",
+      "official": false,
+      "scope": "national"
+    },
+    {
+      "id": "ettoday",
+      "name": "ETtoday",
+      "color": "#f97316",
+      "official": false,
+      "scope": "both"
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo奇摩",
+      "color": "#c084fc",
+      "official": false,
+      "scope": "both"
+    },
+    {
+      "id": "nexttv",
+      "name": "壹電視",
+      "color": "#06b6d4",
+      "official": false,
+      "scope": "local-2026"
+    }
+  ]
+}
