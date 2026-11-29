@@ -5,6 +5,12 @@ import {
   pollDirectCouncilors,
   pollDirectMayors,
 } from './client-live.js';
+import {
+  renderLegislativeHtml,
+  renderPartyListHtml,
+  renderPresidentialHtml,
+  simulateNationalProgress,
+} from './national-ui.js';
 
 const GROUPS = ['全部', '六都', '北部', '中部', '南部', '東部', '離島'];
 
@@ -64,7 +70,11 @@ const initialBoard = loadInitialCustomBoard();
 const state = {
   mode: 'detecting', // 'server' | 'static'
   apiBase: '',
-  activeView: initialBoard.fromHash ? 'custom' : 'mayors', // 'mayors' | 'councilors' | 'custom'
+  activeProfile: 'national-next', // 'national-next' | 'local-2026'
+  activeView: initialBoard.fromHash ? 'custom' : 'presidential', // 'presidential' | 'legislative' | 'partylist' | 'mayors' | 'councilors' | 'custom'
+  publicConfig: null,
+  nationalSnapshot: null,
+  nationalBaseSnapshot: null,
   snapshot: null,
   councilorSnapshot: null,
   paused: false,
@@ -74,6 +84,10 @@ const state = {
   majorOnly: false,
   hiddenStations: new Set(),
   openDrawers: new Set(),
+  expandedPresCities: new Set(),
+  selectedLegCity: 'taipei',
+  legSearch: '',
+  legSortMetric: 'median',
   cityDetails: new Map(),
   prevVotes: new Map(),
   selectedCouncilorCity: null,
@@ -83,6 +97,8 @@ const state = {
   hiddenCouncilorStations: new Set(),
   sseStatus: 'connecting',
   directPollCount: 0,
+  clientSimPct: 0,
+  clientSimTimer: null,
   customBoard: {
     scale: initialBoard.scale,
     locked: initialBoard.locked,
@@ -95,6 +111,16 @@ const state = {
 };
 
 const els = {
+  bannerBar: document.getElementById('bannerBar'),
+  countdownBadge: document.getElementById('countdownBadge'),
+  profNationalBtn: document.getElementById('profNationalBtn'),
+  profLocal2026Btn: document.getElementById('profLocal2026Btn'),
+  simBar: document.getElementById('simBar'),
+  simStatusText: document.getElementById('simStatusText'),
+  simPlayBtn: document.getElementById('simPlayBtn'),
+  simStepBtn: document.getElementById('simStepBtn'),
+  simFinishBtn: document.getElementById('simFinishBtn'),
+  simResetBtn: document.getElementById('simResetBtn'),
   modeBadge: document.getElementById('modeBadge'),
   sseStatus: document.getElementById('sseStatus'),
   sseText: document.getElementById('sseText'),
@@ -103,12 +129,22 @@ const els = {
   togglePauseBtn: document.getElementById('togglePauseBtn'),
   refreshNowBtn: document.getElementById('refreshNowBtn'),
   healthBar: document.getElementById('healthBar'),
+  tabPresidential: document.getElementById('tabPresidential'),
+  tabLegislative: document.getElementById('tabLegislative'),
+  tabPartyList: document.getElementById('tabPartyList'),
   tabMayors: document.getElementById('tabMayors'),
   tabCouncilors: document.getElementById('tabCouncilors'),
   tabCustom: document.getElementById('tabCustom'),
   councilorCountBadge: document.getElementById('councilorCountBadge'),
   customCountBadge: document.getElementById('customCountBadge'),
   kpiStrip: document.getElementById('kpiStrip'),
+  presidentialView: document.getElementById('presidentialView'),
+  legislativeView: document.getElementById('legislativeView'),
+  partyListView: document.getElementById('partyListView'),
+  legislativeCityTabs: document.getElementById('legislativeCityTabs'),
+  legislativeSearchInput: document.getElementById('legislativeSearchInput'),
+  legislativeSortMetric: document.getElementById('legislativeSortMetric'),
+  legislativeGrid: document.getElementById('legislativeGrid'),
   mayorsView: document.getElementById('mayorsView'),
   councilorsView: document.getElementById('councilorsView'),
   customView: document.getElementById('customView'),
@@ -125,6 +161,8 @@ const els = {
   activeDistrictsOnlyToggle: document.getElementById('activeDistrictsOnlyToggle'),
   councilorStationToggles: document.getElementById('councilorStationToggles'),
   districtsGrid: document.getElementById('districtsGrid'),
+  addNationalSelect: document.getElementById('addNationalSelect'),
+  addNationalBtn: document.getElementById('addNationalBtn'),
   addMayorSelect: document.getElementById('addMayorSelect'),
   addMayorBtn: document.getElementById('addMayorBtn'),
   addCouncilorCitySelect: document.getElementById('addCouncilorCitySelect'),
@@ -151,6 +189,9 @@ function saveCustomBoard() {
 }
 
 function makeItemUid(type, cityId, districtNo) {
+  if (type === 'pres') return 'p:national';
+  if (type === 'party') return 'pr:national';
+  if (type === 'leg') return `l:${cityId}`;
   return type === 'mayor' ? `m:${cityId}` : `c:${cityId}:${districtNo}`;
 }
 
@@ -165,20 +206,28 @@ function togglePinItem(type, cityId, districtNo = null) {
   if (idx > -1) {
     state.customBoard.items.splice(idx, 1);
   } else {
-    state.customBoard.items.push(
-      type === 'mayor'
-        ? { uid, type: 'mayor', cityId, span: 6, maxRows: 4, fontScale: 100, maxHeight: 0 }
-        : {
-            uid,
-            type: 'councilor',
-            cityId,
-            districtNo: Number(districtNo),
-            span: 6,
-            maxRows: 8,
-            fontScale: 100,
-            maxHeight: 360,
-          }
-    );
+    if (type === 'pres') {
+      state.customBoard.items.push({ uid, type: 'pres', span: 12, maxRows: 0, fontScale: 100, maxHeight: 0 });
+    } else if (type === 'party') {
+      state.customBoard.items.push({ uid, type: 'party', span: 12, maxRows: 9, fontScale: 100, maxHeight: 0 });
+    } else if (type === 'leg') {
+      state.customBoard.items.push({ uid, type: 'leg', districtId: cityId, span: 6, maxRows: 5, fontScale: 100, maxHeight: 0 });
+    } else {
+      state.customBoard.items.push(
+        type === 'mayor'
+          ? { uid, type: 'mayor', cityId, span: 6, maxRows: 4, fontScale: 100, maxHeight: 0 }
+          : {
+              uid,
+              type: 'councilor',
+              cityId,
+              districtNo: Number(districtNo),
+              span: 6,
+              maxRows: 8,
+              fontScale: 100,
+              maxHeight: 360,
+            }
+      );
+    }
   }
   saveCustomBoard();
 }
@@ -246,6 +295,38 @@ function formatStationProgress(
 }
 
 function renderHeaderStatus() {
+  if (state.publicConfig?.bannerText) {
+    els.bannerBar.hidden = false;
+    els.bannerBar.textContent = state.publicConfig.bannerText;
+  } else {
+    els.bannerBar.hidden = true;
+  }
+
+  els.profNationalBtn.classList.toggle('active', state.activeProfile === 'national-next');
+  els.profLocal2026Btn.classList.toggle('active', state.activeProfile === 'local-2026');
+
+  if (state.publicConfig?.targetDate && state.activeProfile === 'national-next') {
+    const diffMs = Date.parse(state.publicConfig.targetDate) - Date.now();
+    const days = Math.max(0, Math.floor(diffMs / 86400000));
+    els.countdownBadge.textContent =
+      diffMs > 0 ? `距離下次總統/立委開票倒數 ${days} 天` : '總統＋立委開票進行中';
+  } else {
+    els.countdownBadge.textContent = '2026 九合一選舉已全數開票完成（封存檢視）';
+  }
+
+  const isNationalView = ['presidential', 'legislative', 'partylist'].includes(state.activeView);
+  els.simBar.hidden = !isNationalView;
+  if (isNationalView && state.nationalSnapshot) {
+    const pPct = state.nationalSnapshot.progressPct || 0;
+    const simRunning = state.nationalSnapshot.simulator?.running || Boolean(state.clientSimTimer);
+    els.simStatusText.textContent = simRunning
+      ? `模擬開票推播中 (${pPct}%)`
+      : pPct > 0
+        ? `模擬進度 ${pPct}%`
+        : '待機中 (0% — 點右側按鈕試跑總統＋113席國會開票)';
+    els.simPlayBtn.textContent = simRunning ? '⏸ 暫停模擬' : '▶ 開始模擬演練';
+  }
+
   if (state.mode === 'server') {
     els.modeBadge.textContent = '本地 SSE 即時模式';
     els.modeBadge.className = 'mode-pill';
@@ -271,7 +352,9 @@ function renderHeaderStatus() {
   const activeTs =
     state.activeView === 'councilors'
       ? state.councilorSnapshot?.updatedAt
-      : state.snapshot?.updatedAt;
+      : isNationalView
+        ? state.nationalSnapshot?.updatedAt
+        : state.snapshot?.updatedAt;
   els.lastUpdateText.textContent = fmtTime(activeTs);
 }
 
@@ -305,6 +388,38 @@ function renderHealthBar() {
 }
 
 function renderKpiStrip() {
+  if (['presidential', 'legislative', 'partylist'].includes(state.activeView)) {
+    const nSnap = state.nationalSnapshot;
+    if (!nSnap) return;
+    const pLead = nSnap.presidential?.candidates?.[0];
+    const prog = nSnap.stationProgress || { active: 0, total: 17795 };
+    const parlTop = nSnap.parliament?.byParty?.[0];
+    const qualifiedCount = (nSnap.partyList?.parties || []).filter((p) => p.qualified).length;
+    els.kpiStrip.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">總統副總統領先組</div>
+        <div class="kpi-value">${pLead && pLead.stats.median > 0 ? `${escapeHtml(pLead.name)}${pLead.elected ? '【當選】' : ''}` : '待機準備中'}</div>
+        <div class="kpi-sub mono">${pLead && pLead.stats.median > 0 ? fmtNum(pLead.stats.median) + ' 票' : '可啟動上方模擬演練測試'}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">全國投開票所進度</div>
+        <div class="kpi-value mono">${fmtNum(prog.active)} / ${fmtNum(prog.total)}</div>
+        <div class="kpi-sub">完成度 ${nSnap.progressPct || 0}%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">立法院 113 席領先政黨</div>
+        <div class="kpi-value">${parlTop ? `${escapeHtml(parlTop.label)} ${parlTop.total} 席` : '待推估'}</div>
+        <div class="kpi-sub">過半門檻 57 席・區域73+原民6+不分區34</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">政黨票跨過 5% 門檻</div>
+        <div class="kpi-value mono">${qualifiedCount} 政黨</div>
+        <div class="kpi-sub">依 Hare 最大餘數法試算 34 席不分區</div>
+      </div>
+    `;
+    return;
+  }
+
   if (state.activeView === 'custom') {
     const items = state.customBoard.items;
     const mayorCards = items.filter((x) => x.type === 'mayor').length;
@@ -1027,6 +1142,16 @@ function populateCouncilorDistOptions(cityId) {
 }
 
 function populateCustomPickers() {
+  if (state.nationalSnapshot && els.addNationalSelect.options.length === 0) {
+    const opts = [
+      `<option value="pres">總統・副總統 全國總票數</option>`,
+      `<option value="party">不分區政黨票（34席 / 5%門檻）</option>`,
+      ...(state.nationalSnapshot.legislative?.districts || []).map(
+        (d) => `<option value="leg:${d.id}">立委・${escapeHtml(d.districtName)}</option>`
+      ),
+    ];
+    els.addNationalSelect.innerHTML = opts.join('');
+  }
   if (state.snapshot && els.addMayorSelect.options.length === 0) {
     els.addMayorSelect.innerHTML = state.snapshot.cities
       .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
@@ -1124,6 +1249,99 @@ function renderCustomBoard() {
           </div>
         </div>
       `;
+
+      if (item.type === 'pres' || item.type === 'party' || item.type === 'leg') {
+        const nSnap = state.nationalSnapshot;
+        const nStations = (nSnap?.stations || []).filter((s) => !state.hiddenStations.has(s.id));
+        if (!nSnap) {
+          return `<article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="true" data-uid="${item.uid}">${toolbarHtml}<div class="empty-state">載入大選資料中…</div></article>`;
+        }
+        if (item.type === 'pres') {
+          const cands = [...(nSnap.presidential?.candidates || [])];
+          const vis = item.maxRows > 0 ? cands.slice(0, item.maxRows) : cands;
+          const rows = vis
+            .map(
+              (c) => `
+              <tr class="${c.elected ? 'is-elected' : ''}">
+                <td><div class="cand-cell"><span class="cand-no">${c.number}</span><span class="party-bar" style="background:${c.party.color}"></span><div class="cand-name-wrap"><span class="cand-name">${escapeHtml(c.name)}${c.elected ? '<span class="elected-tag">當選</span>' : ''}</span><span class="cand-party">${escapeHtml(c.party.label)}</span></div></div></td>
+                ${renderVoteCells(c, nStations, `x:${item.uid}`, nextPrevVotes)}
+                <td class="summary-cell"><span class="vote-val mono">${fmtNum(c.stats.median)}</span></td>
+              </tr>`
+            )
+            .join('');
+          return `
+            <article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="${!state.customBoard.locked}" data-uid="${item.uid}">
+              ${toolbarHtml}
+              <div class="city-card-head">
+                <div class="city-title-group"><h2 class="city-name">總統副總統</h2><span class="group-badge">全國</span></div>
+                <div class="city-meta"><span class="mono">進度 ${nSnap.progressPct || 0}%</span></div>
+              </div>
+              <div class="table-scroll ${maxH > 0 ? 'custom-scroll-box' : ''}">
+                <table class="vote-table">
+                  <thead><tr><th>候選人</th>${nStations.map((s) => `<th><span class="st-header"><span class="st-dot" style="background:${s.color}"></span>${escapeHtml(s.name)}</span></th>`).join('')}<th>中位數</th></tr></thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </article>
+          `;
+        }
+        if (item.type === 'party') {
+          const parties = [...(nSnap.partyList?.parties || [])];
+          const vis = item.maxRows > 0 ? parties.slice(0, item.maxRows) : parties;
+          const rows = vis
+            .map(
+              (p) => `
+              <tr class="${p.qualified && p.seats > 0 ? 'in-safety-zone' : ''}">
+                <td><div class="cand-cell"><span class="cand-no">${p.number}</span><span class="party-bar" style="background:${p.color}"></span><div class="cand-name-wrap"><span class="cand-name">${escapeHtml(p.shortName || p.name)}</span><span class="cand-party">${(p.voteShare * 100).toFixed(2)}%</span></div></div></td>
+                <td class="summary-cell"><span class="vote-val mono">${fmtNum(p.votes)}</span></td>
+                <td class="summary-cell"><span class="vote-val mono" style="color:${p.seats > 0 ? '#fbbf24' : 'var(--text-dim)'}">${p.seats} 席</span></td>
+              </tr>`
+            )
+            .join('');
+          return `
+            <article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="${!state.customBoard.locked}" data-uid="${item.uid}">
+              ${toolbarHtml}
+              <div class="city-card-head">
+                <div class="city-title-group"><h2 class="city-name">不分區政黨票</h2><span class="quota-badge">34 席</span></div>
+                <div class="city-meta"><span class="mono">5% 門檻試算</span></div>
+              </div>
+              <div class="table-scroll ${maxH > 0 ? 'custom-scroll-box' : ''}">
+                <table class="vote-table"><thead><tr><th>政黨</th><th>中位數票數</th><th>推估席次</th></tr></thead><tbody>${rows}</tbody></table>
+              </div>
+            </article>
+          `;
+        }
+        const dist = nSnap.legislative?.districts?.find((d) => d.id === item.districtId);
+        if (!dist) {
+          return `<article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="true" data-uid="${item.uid}">${toolbarHtml}<div class="empty-state">找不到立委選區</div></article>`;
+        }
+        const vis = item.maxRows > 0 ? dist.candidates.slice(0, item.maxRows) : dist.candidates;
+        const rows = vis
+          .map(
+            (c) => `
+            <tr class="${c.elected ? 'is-elected' : ''}">
+              <td><div class="cand-cell"><span class="cand-no">${c.number}</span><span class="party-bar" style="background:${c.party.color}"></span><div class="cand-name-wrap"><span class="cand-name">${escapeHtml(c.name)}${c.elected ? '<span class="elected-tag">當選</span>' : ''}</span><span class="cand-party">${escapeHtml(c.party.label)}</span></div></div></td>
+              ${renderVoteCells(c, nStations, `x:${item.uid}`, nextPrevVotes)}
+              <td class="summary-cell"><span class="vote-val mono">${fmtNum(c.stats.median)}</span></td>
+            </tr>`
+          )
+          .join('');
+        return `
+          <article class="city-card custom-card span-${span}" style="${styleAttr}" draggable="${!state.customBoard.locked}" data-uid="${item.uid}">
+            ${toolbarHtml}
+            <div class="city-card-head">
+              <div class="city-title-group"><h2 class="city-name">${escapeHtml(dist.districtName)}</h2><span class="quota-badge">應選 ${dist.quota} 席</span></div>
+              <div class="city-meta"><span class="mono">進度 ${nSnap.progressPct || 0}%</span></div>
+            </div>
+            <div class="table-scroll ${maxH > 0 ? 'custom-scroll-box' : ''}">
+              <table class="vote-table">
+                <thead><tr><th>候選人</th>${nStations.map((s) => `<th><span class="st-header"><span class="st-dot" style="background:${s.color}"></span>${escapeHtml(s.name)}</span></th>`).join('')}<th>中位數</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </article>
+        `;
+      }
 
       if (item.type === 'mayor') {
         const city = snap?.cities?.find((c) => c.id === item.cityId);
@@ -1320,12 +1538,71 @@ function renderCustomBoard() {
   state.prevVotes = nextPrevVotes;
 }
 
+function switchProfile(profile) {
+  state.activeProfile = profile;
+  if (profile === 'national-next' && ['mayors', 'councilors'].includes(state.activeView)) {
+    switchView('presidential');
+    return;
+  }
+  if (profile === 'local-2026' && ['presidential', 'legislative', 'partylist'].includes(state.activeView)) {
+    switchView('mayors');
+    return;
+  }
+  renderAll();
+}
+
 function switchView(view) {
   state.activeView = view;
+  if (['presidential', 'legislative', 'partylist'].includes(view)) {
+    state.activeProfile = 'national-next';
+  } else if (['mayors', 'councilors'].includes(view)) {
+    state.activeProfile = 'local-2026';
+  }
+  els.tabPresidential.classList.toggle('active', view === 'presidential');
+  els.tabLegislative.classList.toggle('active', view === 'legislative');
+  els.tabPartyList.classList.toggle('active', view === 'partylist');
   els.tabMayors.classList.toggle('active', view === 'mayors');
   els.tabCouncilors.classList.toggle('active', view === 'councilors');
   els.tabCustom.classList.toggle('active', view === 'custom');
   renderAll();
+}
+
+function renderNationalViews() {
+  const nextPrevVotes = new Map(state.prevVotes);
+  if (state.activeView === 'presidential') {
+    els.presidentialView.innerHTML = renderPresidentialHtml(state.nationalSnapshot, {
+      hiddenStations: state.hiddenStations,
+      sortMetric: state.sortMetric,
+      isPinned,
+      expandedCities: state.expandedPresCities,
+      renderVoteCells,
+      nextPrevVotes,
+    });
+  } else if (state.activeView === 'legislative') {
+    const out = renderLegislativeHtml(state.nationalSnapshot, {
+      selectedCityId: state.selectedLegCity,
+      searchQuery: state.legSearch,
+      hiddenStations: state.hiddenStations,
+      sortMetric: state.legSortMetric,
+      isPinned,
+      renderVoteCells,
+      nextPrevVotes,
+    });
+    if (typeof out === 'string') {
+      els.legislativeGrid.innerHTML = out;
+    } else {
+      els.legislativeCityTabs.innerHTML = out.cityTabsHtml;
+      els.legislativeGrid.innerHTML = out.cardsHtml;
+    }
+  } else if (state.activeView === 'partylist') {
+    els.partyListView.innerHTML = renderPartyListHtml(state.nationalSnapshot, {
+      hiddenStations: state.hiddenStations,
+      isPinned,
+      renderVoteCells,
+      nextPrevVotes,
+    });
+  }
+  state.prevVotes = nextPrevVotes;
 }
 
 function renderAll() {
@@ -1333,11 +1610,31 @@ function renderAll() {
   renderHealthBar();
   renderKpiStrip();
   els.customCountBadge.textContent = `${state.customBoard.items.length} 張`;
+
+  const isNat = state.activeProfile === 'national-next';
+  els.tabPresidential.hidden = !isNat;
+  els.tabLegislative.hidden = !isNat;
+  els.tabPartyList.hidden = !isNat;
+  els.tabMayors.hidden = isNat;
+  els.tabCouncilors.hidden = isNat;
+
+  els.tabPresidential.classList.toggle('active', state.activeView === 'presidential');
+  els.tabLegislative.classList.toggle('active', state.activeView === 'legislative');
+  els.tabPartyList.classList.toggle('active', state.activeView === 'partylist');
+  els.tabMayors.classList.toggle('active', state.activeView === 'mayors');
+  els.tabCouncilors.classList.toggle('active', state.activeView === 'councilors');
+  els.tabCustom.classList.toggle('active', state.activeView === 'custom');
+
+  els.presidentialView.hidden = state.activeView !== 'presidential';
+  els.legislativeView.hidden = state.activeView !== 'legislative';
+  els.partyListView.hidden = state.activeView !== 'partylist';
   els.mayorsView.hidden = state.activeView !== 'mayors';
   els.councilorsView.hidden = state.activeView !== 'councilors';
   els.customView.hidden = state.activeView !== 'custom';
 
-  if (state.activeView === 'mayors') {
+  if (['presidential', 'legislative', 'partylist'].includes(state.activeView)) {
+    renderNationalViews();
+  } else if (state.activeView === 'mayors') {
     renderRegionTabs();
     renderStationToggles();
     renderMayors();
@@ -1378,6 +1675,26 @@ function applyCouncilorSnapshot(cSnapshot) {
   renderAll();
 }
 
+function applyPublicConfig(cfg) {
+  if (!cfg) return;
+  const prevProfile = state.publicConfig?.activeProfile;
+  state.publicConfig = cfg;
+  if (cfg.activeProfile && cfg.activeProfile !== prevProfile && state.activeView !== 'custom') {
+    state.activeProfile = cfg.activeProfile;
+    state.activeView = cfg.activeProfile === 'national-next' ? 'presidential' : 'mayors';
+  }
+  renderAll();
+}
+
+function applyNationalSnapshot(nSnap) {
+  if (!nSnap) return;
+  state.nationalSnapshot = nSnap;
+  if (!state.nationalBaseSnapshot) {
+    state.nationalBaseSnapshot = structuredClone(nSnap);
+  }
+  renderAll();
+}
+
 let eventSource = null;
 let directTimer = null;
 
@@ -1391,6 +1708,23 @@ function connectSSE() {
   eventSource.addEventListener('open', () => {
     state.sseStatus = 'live';
     renderHeaderStatus();
+  });
+
+  eventSource.addEventListener('config', (ev) => {
+    try {
+      applyPublicConfig(JSON.parse(ev.data));
+    } catch {
+      // Ignore
+    }
+  });
+
+  eventSource.addEventListener('national', (ev) => {
+    if (state.paused) return;
+    try {
+      applyNationalSnapshot(JSON.parse(ev.data));
+    } catch {
+      // Ignore
+    }
   });
 
   eventSource.addEventListener('update', (ev) => {
@@ -1453,9 +1787,136 @@ async function runDirectPoll(forceYahoo = false) {
 }
 
 // Event Listeners
+els.profNationalBtn.addEventListener('click', () => switchProfile('national-next'));
+els.profLocal2026Btn.addEventListener('click', () => switchProfile('local-2026'));
+
+els.tabPresidential.addEventListener('click', () => switchView('presidential'));
+els.tabLegislative.addEventListener('click', () => switchView('legislative'));
+els.tabPartyList.addEventListener('click', () => switchView('partylist'));
 els.tabMayors.addEventListener('click', () => switchView('mayors'));
 els.tabCouncilors.addEventListener('click', () => switchView('councilors'));
 els.tabCustom.addEventListener('click', () => switchView('custom'));
+
+els.presidentialView.addEventListener('click', (e) => {
+  const cityBtn = e.target.closest('[data-pres-city]');
+  if (cityBtn) {
+    const cid = cityBtn.dataset.presCity;
+    if (state.expandedPresCities.has(cid)) state.expandedPresCities.delete(cid);
+    else state.expandedPresCities.add(cid);
+    renderNationalViews();
+    return;
+  }
+  const pinBtn = e.target.closest('[data-pin-national]');
+  if (pinBtn) {
+    togglePinItem('pres', 'national');
+    renderNationalViews();
+  }
+});
+
+els.legislativeCityTabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-leg-city]');
+  if (!btn) return;
+  state.selectedLegCity = btn.dataset.legCity;
+  renderNationalViews();
+});
+
+els.legislativeSearchInput.addEventListener('input', (e) => {
+  state.legSearch = e.target.value;
+  renderNationalViews();
+});
+
+els.legislativeSortMetric.addEventListener('change', (e) => {
+  state.legSortMetric = e.target.value;
+  renderNationalViews();
+});
+
+els.legislativeGrid.addEventListener('click', (e) => {
+  const pinBtn = e.target.closest('[data-pin-national]');
+  if (!pinBtn) return;
+  const val = pinBtn.dataset.pinNational;
+  if (val.startsWith('leg:')) {
+    togglePinItem('leg', val.slice(4));
+    renderNationalViews();
+  }
+});
+
+els.partyListView.addEventListener('click', (e) => {
+  const pinBtn = e.target.closest('[data-pin-national]');
+  if (!pinBtn) return;
+  togglePinItem('party', 'national');
+  renderNationalViews();
+});
+
+els.addNationalBtn.addEventListener('click', () => {
+  const val = els.addNationalSelect.value;
+  if (!val) return;
+  if (val === 'pres') {
+    if (!isPinned('pres', 'national')) togglePinItem('pres', 'national');
+  } else if (val === 'party') {
+    if (!isPinned('party', 'national')) togglePinItem('party', 'national');
+  } else if (val.startsWith('leg:')) {
+    const distId = val.slice(4);
+    if (!isPinned('leg', distId)) togglePinItem('leg', distId);
+  }
+  renderAll();
+});
+
+function stopClientSim() {
+  if (state.clientSimTimer) {
+    clearInterval(state.clientSimTimer);
+    state.clientSimTimer = null;
+  }
+}
+
+function runClientSimStep(pct) {
+  if (!state.nationalBaseSnapshot) return;
+  state.clientSimPct = Math.max(0, Math.min(100, pct));
+  state.nationalSnapshot = simulateNationalProgress(state.nationalBaseSnapshot, state.clientSimPct);
+  renderAll();
+}
+
+els.simPlayBtn.addEventListener('click', async () => {
+  if (state.mode === 'server') {
+    const isRunning = state.nationalSnapshot?.simulator?.running;
+    await fetch(`${state.apiBase}/api/admin/simulator`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: isRunning ? 'pause' : 'start' }),
+    }).catch(() => {});
+    // Note: if not logged into admin on server, toggle local client sim preview cleanly
+  }
+  if (state.clientSimTimer) {
+    stopClientSim();
+    renderHeaderStatus();
+    return;
+  }
+  if (state.clientSimPct >= 100) state.clientSimPct = 0;
+  runClientSimStep(state.clientSimPct || 6);
+  state.clientSimTimer = setInterval(() => {
+    const next = state.clientSimPct + 5;
+    if (next >= 100) {
+      runClientSimStep(100);
+      stopClientSim();
+    } else {
+      runClientSimStep(next);
+    }
+  }, 1200);
+});
+
+els.simStepBtn.addEventListener('click', () => {
+  stopClientSim();
+  runClientSimStep((state.nationalSnapshot?.progressPct || state.clientSimPct || 0) + 10);
+});
+
+els.simFinishBtn.addEventListener('click', () => {
+  stopClientSim();
+  runClientSimStep(100);
+});
+
+els.simResetBtn.addEventListener('click', () => {
+  stopClientSim();
+  runClientSimStep(0);
+});
 
 els.regionTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-group]');
@@ -1871,15 +2332,21 @@ async function boot() {
   state.apiBase = detected.apiBase;
 
   if (state.mode === 'server') {
-    const [mRes, cRes] = await Promise.allSettled([
+    const [cfgRes, nRes, mRes, cRes] = await Promise.allSettled([
+      fetch(`${state.apiBase}/api/config`).then((r) => r.json()),
+      fetch(`${state.apiBase}/api/national`).then((r) => r.json()),
       fetch(`${state.apiBase}/api/votes`).then((r) => r.json()),
       fetch(`${state.apiBase}/api/councilors`).then((r) => r.json()),
     ]);
+    if (cfgRes.status === 'fulfilled') applyPublicConfig(cfgRes.value);
+    if (nRes.status === 'fulfilled') applyNationalSnapshot(nRes.value);
     if (mRes.status === 'fulfilled') applyMayorSnapshot(mRes.value);
     if (cRes.status === 'fulfilled') applyCouncilorSnapshot(cRes.value);
     connectSSE();
   } else {
-    const { mayors, councilors } = await loadStaticBaselines();
+    const { mayors, councilors, national, publicConfig } = await loadStaticBaselines();
+    if (publicConfig) applyPublicConfig(publicConfig);
+    if (national) applyNationalSnapshot(national);
     if (mayors) state.snapshot = mayors;
     if (councilors) state.councilorSnapshot = councilors;
     renderAll();

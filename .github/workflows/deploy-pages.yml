@@ -1,11 +1,13 @@
-name: Deploy 2026 Election Live Dashboard to GitHub Pages
+name: Deploy Election Live Dashboard to GitHub Pages
 
 on:
   push:
     branches: ['main']
   workflow_dispatch:
-  schedule:
-    - cron: '*/5 * * * *'
+  # 2026 九合一選舉已開票完畢並封存，暫停每 5 分鐘排程以節省執行額度；
+  # 下屆總統／立委大選投票日當天可取消下方註解重新開啟自動更新：
+  # schedule:
+  #   - cron: '*/5 * * * *'
 
 permissions:
   contents: read
@@ -31,7 +33,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Refresh Live Vote Snapshots (Mayors + Councilors)
+      - name: Build Static Snapshots (2026 Archive + National Template)
         run: node scripts/build-snapshot.js
 
       - name: Setup Pages

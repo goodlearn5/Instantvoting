@@ -233,12 +233,17 @@ export async function detectMode(apiBase = '') {
 }
 
 export async function loadStaticBaselines() {
-  const [mayorsRes, councilorsRes] = await Promise.all([
-    fetch(`./data/snapshot.json?_=${Date.now()}`, { cache: 'no-store' }),
-    fetch(`./data/councilors.json?_=${Date.now()}`, { cache: 'no-store' }),
+  const ts = Date.now();
+  const [mayorsRes, councilorsRes, nationalRes, configRes] = await Promise.all([
+    fetch(`./data/snapshot.json?_=${ts}`, { cache: 'no-store' }),
+    fetch(`./data/councilors.json?_=${ts}`, { cache: 'no-store' }),
+    fetch(`./data/national.json?_=${ts}`, { cache: 'no-store' }).catch(() => null),
+    fetch(`./data/public-config.json?_=${ts}`, { cache: 'no-store' }).catch(() => null),
   ]);
   const mayors = mayorsRes.ok ? await mayorsRes.json() : null;
   const councilors = councilorsRes.ok ? await councilorsRes.json() : null;
+  const national = nationalRes && nationalRes.ok ? await nationalRes.json() : null;
+  const publicConfig = configRes && configRes.ok ? await configRes.json() : null;
   if (mayors) {
     mayors.snapshotUpdatedAt = mayors.snapshotUpdatedAt || mayors.updatedAt;
     mayors.stationProgressUpdatedAt = mayors.stationProgressUpdatedAt || mayors.updatedAt;
@@ -248,7 +253,7 @@ export async function loadStaticBaselines() {
     councilors.stationProgressUpdatedAt =
       councilors.stationProgressUpdatedAt || councilors.updatedAt;
   }
-  return { mayors, councilors };
+  return { mayors, councilors, national, publicConfig };
 }
 
 function mergeVoteValue(currVal, freshVal) {

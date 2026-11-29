@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>管理員後台・選舉開票整合系統 v2.0</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <span class="brand-badge">ADMIN v2.0</span>
+        <div>
+          <h1>開票系統管理員後台</h1>
+          <p class="muted">系統狀態切換・2028 總統/立委備戰・模擬演練・手動校票與資料源測試</p>
+        </div>
+      </div>
+      <div class="admin-top-actions">
+        <a class="btn" href="./index.html">← 返回前台戰情室</a>
+        <button id="logoutBtn" class="btn" type="button" hidden>登出</button>
+      </div>
+    </header>
+
+    <main class="admin-container">
+      <!-- Login Card -->
+      <section id="loginView" class="login-card">
+        <h2>管理員登入</h2>
+        <p class="muted" style="font-size:13px;">
+          預設密碼為 <code class="mono">admin2026</code>（或環境變數 <code class="mono">ADMIN_PASSWORD</code>）。若從 GitHub Pages 遠端管理本機或雲端後端，請填入後端網址。
+        </p>
+        <form id="loginForm" class="stack-form">
+          <label class="field">
+            <span>後端 API 網址（本機留空即可）</span>
+            <input id="apiBaseInput" type="url" placeholder="例：http://localhost:3888" />
+          </label>
+          <label class="field">
+            <span>管理員密碼</span>
+            <input id="passwordInput" type="password" placeholder="請輸入管理員密碼" required />
+          </label>
+          <div id="loginError" class="error-box" hidden></div>
+          <button class="btn btn-primary" type="submit">登入後台</button>
+        </form>
+      </section>
+
+      <!-- Authenticated Console -->
+      <section id="consoleView" hidden>
+        <nav class="admin-tabs" role="tablist">
+          <button class="admin-tab active" data-tab="overview" type="button">1. 總覽與廣播控制</button>
+          <button class="admin-tab" data-tab="simulator" type="button">2. 開票模擬演練</button>
+          <button class="admin-tab" data-tab="sources" type="button">3. 新聞台資料源測試</button>
+          <button class="admin-tab" data-tab="overrides" type="button">4. 手動校票與當選宣告</button>
+          <button class="admin-tab" data-tab="roster" type="button">5. 總統／立委名單編輯</button>
+          <button class="admin-tab" data-tab="security" type="button">6. 安全與稽核日誌</button>
+        </nav>
+
+        <div id="toastMsg" class="toast" hidden></div>
+
+        <!-- Tab 1: Overview & Broadcast -->
+        <section class="tab-panel" data-panel="overview">
+          <div id="metricsGrid" class="metrics-grid"></div>
+          <div class="panel-card">
+            <h3>系統模式與即時跑馬燈廣播</h3>
+            <div class="form-grid">
+              <label class="field">
+                <span>前台預設選舉模式</span>
+                <select id="cfgActiveProfile">
+                  <option value="national-next">總統＋立委大選（113 席備戰）</option>
+                  <option value="local-2026">2026 九合一選舉封存（已完票）</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>選舉階段狀態</span>
+                <select id="cfgElectionStatus">
+                  <option value="countdown">countdown（選前倒數備戰）</option>
+                  <option value="simulation">simulation（模擬開票演練中）</option>
+                  <option value="live">live（正式開票中）</option>
+                  <option value="archived">archived（已封存歸檔）</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>開票倒數目標時間 (ISO-8601)</span>
+                <input id="cfgTargetDate" type="text" placeholder="2028-01-15T16:00:00+08:00" />
+              </label>
+              <label class="field span-full">
+                <span>全站快訊廣播橫幅（即時 SSE 推播至所有在線觀眾；留空則隱藏）</span>
+                <input id="cfgBannerText" type="text" maxlength="300" placeholder="輸入即時快訊或系統公告..." />
+              </label>
+              <label class="field">
+                <span>快速台輪詢間隔 (ms)</span>
+                <input id="cfgFastMs" type="number" min="2000" max="60000" step="500" />
+              </label>
+              <label class="field">
+                <span>慢速/交叉校對輪詢間隔 (ms)</span>
+                <input id="cfgSlowMs" type="number" min="5000" max="120000" step="1000" />
+              </label>
+              <label class="field">
+                <span>議員輪詢間隔 (ms)</span>
+                <input id="cfgCouncilorMs" type="number" min="3000" max="120000" step="1000" />
+              </label>
+              <label class="field checkbox-field">
+                <input id="cfgPollingPaused" type="checkbox" />
+                <span>暫停後端自動抓取上游（封存節能用）</span>
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="saveSettingsBtn" class="btn btn-primary" type="button">儲存並推播設定</button>
+              <button id="publishStaticBtn" class="btn" type="button">一鍵匯出靜態快照至 docs/data/</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Simulator -->
+        <section class="tab-panel" data-panel="simulator" hidden>
+          <div class="panel-card">
+            <h3>2028 總統＋立委（113 席）開票壓力測試模擬器</h3>
+            <p class="muted" style="font-size:13px;">
+              透過真實比例模擬 17,795 個投開票所開票過程，測試各台報票落差、5% 不分區門檻變動、立院 57 席過半線與 SSE 推播效能。
+            </p>
+            <div class="sim-controls-row">
+              <label class="field inline-field">
+                <span>模擬倍速</span>
+                <select id="adminSimSpeed">
+                  <option value="1">1x（正常節奏）</option>
+                  <option value="3">3x（快速演練）</option>
+                  <option value="8">8x（極速壓力測試）</option>
+                </select>
+              </label>
+              <button id="adminSimStartBtn" class="btn btn-primary" type="button">▶ 啟動持續推播模擬</button>
+              <button id="adminSimPauseBtn" class="btn" type="button">⏸ 暫停</button>
+              <button id="adminSimStepBtn" class="btn" type="button">單步前進</button>
+              <button id="adminSimFinishBtn" class="btn" type="button">一鍵完票 100%</button>
+              <button id="adminSimResetBtn" class="btn btn-danger" type="button">重置歸零 (0%)</button>
+            </div>
+            <div id="adminSimPreview" class="sim-preview"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Sources -->
+        <section class="tab-panel" data-panel="sources" hidden>
+          <div class="panel-card">
+            <h3>新聞台資料源管理與即時連線測試</h3>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>啟用</th>
+                    <th>ID</th>
+                    <th>顯示名稱</th>
+                    <th>色票</th>
+                    <th>適用範圍</th>
+                    <th>端點 URL</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="sourcesTbody"></tbody>
+              </table>
+            </div>
+            <div class="btn-row" style="margin-top:12px;">
+              <button id="addSourceBtn" class="btn" type="button">+ 新增新聞台來源</button>
+              <button id="saveSourcesBtn" class="btn btn-primary" type="button">儲存資料源設定</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>端點即時抓取測試器</h3>
+            <div class="btn-row">
+              <input id="testSourceUrl" class="flex-input" type="url" placeholder="輸入任一 JSON/HTML API 網址測試伺服器端抓取..." />
+              <button id="runSourceTestBtn" class="btn btn-primary" type="button">執行測試</button>
+            </div>
+            <pre id="sourceTestOutput" class="code-box" hidden></pre>
+          </div>
+        </section>
+
+        <!-- Tab 4: Manual Overrides -->
+        <section class="tab-panel" data-panel="overrides" hidden>
+          <div class="panel-card">
+            <h3>手動校票與當選宣告覆寫</h3>
+            <div class="form-grid">
+              <label class="field">
+                <span>選擇選舉與選區</span>
+                <select id="ovScopeSelect"></select>
+              </label>
+              <label class="field">
+                <span>選擇候選人／政黨</span>
+                <select id="ovCandSelect"></select>
+              </label>
+              <label class="field">
+                <span>當選狀態覆寫</span>
+                <select id="ovElectedSelect">
+                  <option value="">不覆寫（依上游／系統自動）</option>
+                  <option value="true">強制宣告「當選」</option>
+                  <option value="false">強制取消「當選」</option>
+                </select>
+              </label>
+            </div>
+            <div id="ovStationInputs" class="ov-station-grid"></div>
+            <div class="btn-row">
+              <button id="applyOverrideBtn" class="btn btn-primary" type="button">套用覆寫並即時推播</button>
+              <button id="clearAllOverridesBtn" class="btn btn-danger" type="button">清空全部手動覆寫</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>目前已生效的覆寫清單</h3>
+            <div id="activeOverridesList" class="overrides-list"></div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Roster Editor -->
+        <section class="tab-panel" data-panel="roster" hidden>
+          <div class="panel-card">
+            <h3>總統・副總統候選人組別設定</h3>
+            <div id="presRosterList" class="roster-editor"></div>
+            <div class="btn-row">
+              <button id="addPresTicketBtn" class="btn" type="button">+ 新增總統組別</button>
+              <button id="savePresRosterBtn" class="btn btn-primary" type="button">儲存總統名單</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>不分區政黨票名單設定（34 席分配對象）</h3>
+            <div id="partyRosterList" class="roster-editor"></div>
+            <div class="btn-row">
+              <button id="addPartyRosterBtn" class="btn" type="button">+ 新增政黨</button>
+              <button id="savePartyRosterBtn" class="btn btn-primary" type="button">儲存政黨名單</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>區域／原住民立委選區名單編輯（75 選區）</h3>
+            <div class="form-grid">
+              <label class="field">
+                <span>選擇立委選區</span>
+                <select id="legRosterDistSelect"></select>
+              </label>
+              <label class="field">
+                <span>應選席次</span>
+                <input id="legRosterQuotaInput" type="number" min="1" max="10" />
+              </label>
+            </div>
+            <div id="legRosterCandList" class="roster-editor" style="margin-top:10px;"></div>
+            <div class="btn-row">
+              <button id="addLegCandBtn" class="btn" type="button">+ 新增候選人</button>
+              <button id="saveLegRosterBtn" class="btn btn-primary" type="button">儲存此選區名單</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 6: Security & Audit Log -->
+        <section class="tab-panel" data-panel="security" hidden>
+          <div class="panel-card">
+            <h3>變更管理員密碼</h3>
+            <div class="form-grid">
+              <label class="field">
+                <span>目前密碼</span>
+                <input id="curPwInput" type="password" />
+              </label>
+              <label class="field">
+                <span>新密碼（至少 4 碼）</span>
+                <input id="newPwInput" type="password" />
+              </label>
+            </div>
+            <div class="btn-row">
+              <button id="changePwBtn" class="btn btn-primary" type="button">更新密碼</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>管理員操作稽核日誌（最近 100 筆）</h3>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>時間</th>
+                    <th>類型</th>
+                    <th>操作內容</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>

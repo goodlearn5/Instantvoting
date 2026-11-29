@@ -7,14 +7,15 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <div id="bannerBar" class="breaking-banner" hidden></div>
     <header class="topbar">
       <div class="topbar-main">
         <div class="brand">
-          <div class="brand-badge">LIVE 2026</div>
+          <div id="brandBadge" class="brand-badge">LIVE v2.0</div>
           <div>
-            <h1>2026 九合一即時開票整合系統</h1>
+            <h1 id="brandTitle">台灣選舉多新聞台即時開票整合戰情室</h1>
             <p class="subtitle">
-              同步聚合 中選會・TVBS・三立・東森・華視・ETtoday・Yahoo奇摩・壹電視（縣市長 22 縣市 ＋ 議員 221 選區）
+              總統＋立委大選（113席國會試算）＆ 2026 九合一封存・整合中選會／各大新聞台即時票數
             </p>
           </div>
         </div>
@@ -25,6 +26,7 @@
             <span id="sseText">連線中…</span>
             <span id="lastUpdateText" class="mono muted">--:--:--</span>
           </div>
+          <a class="btn admin-link-btn" href="./admin.html">⚙️ 管理後台</a>
           <button id="connSettingsBtn" class="btn" type="button" title="設定遠端後端 API 或 CORS 代理">
             連線設定
           </button>
@@ -37,16 +39,50 @@
         </div>
       </div>
 
+      <div class="profile-bar">
+        <div class="profile-pills" role="group" aria-label="選舉屆次切換">
+          <button id="profNationalBtn" class="profile-pill active" data-profile="national-next" type="button">
+            總統＋立委大選（113 席備戰）
+          </button>
+          <button id="profLocal2026Btn" class="profile-pill" data-profile="local-2026" type="button">
+            2026 九合一選舉封存（已完票）
+          </button>
+        </div>
+        <div id="countdownBadge" class="muted mono" style="font-size:12px;"></div>
+      </div>
+
       <div id="healthBar" class="health-bar" aria-label="資料來源健康狀態"></div>
     </header>
 
     <main class="container">
+      <div id="simBar" class="sim-bar" hidden>
+        <div>
+          <strong style="color:#38bdf8;">模擬開票演練控制台</strong>
+          <span id="simStatusText" class="muted mono" style="font-size:12px;margin-left:8px;">待機中 (0%)</span>
+        </div>
+        <div class="sim-controls">
+          <button id="simPlayBtn" class="btn btn-primary" type="button">▶ 開始模擬演練</button>
+          <button id="simStepBtn" class="btn" type="button">單步前進</button>
+          <button id="simFinishBtn" class="btn" type="button">一鍵完票 100%</button>
+          <button id="simResetBtn" class="btn" type="button">重置歸零</button>
+        </div>
+      </div>
+
       <div class="election-switcher" role="tablist" aria-label="選舉類別切換">
-        <button id="tabMayors" class="election-tab active" data-view="mayors" type="button">
-          縣市長開票 <span class="tab-count mono">22 縣市</span>
+        <button id="tabPresidential" class="election-tab active" data-view="presidential" type="button">
+          總統副總統 <span class="tab-count mono">全國 22 縣市</span>
+        </button>
+        <button id="tabLegislative" class="election-tab" data-view="legislative" type="button">
+          區域／原住民立委 <span class="tab-count mono">75 選區 / 79 席</span>
+        </button>
+        <button id="tabPartyList" class="election-tab" data-view="partylist" type="button">
+          不分區 &amp; 113席 <span class="tab-count mono">34 席・5% 門檻</span>
+        </button>
+        <button id="tabMayors" class="election-tab" data-view="mayors" type="button">
+          2026 縣市長 <span class="tab-count mono">22 縣市</span>
         </button>
         <button id="tabCouncilors" class="election-tab" data-view="councilors" type="button">
-          縣市議員開票 <span id="councilorCountBadge" class="tab-count mono">221 選區</span>
+          2026 縣市議員 <span id="councilorCountBadge" class="tab-count mono">221 選區</span>
         </button>
         <button id="tabCustom" class="election-tab" data-view="custom" type="button">
           自訂戰情牆 <span id="customCountBadge" class="tab-count mono">6 張</span>
@@ -136,25 +172,66 @@
         <section id="districtsGrid" class="cities-grid"></section>
       </div>
 
+      <!-- National Views -->
+      <div id="presidentialView" hidden></div>
+
+      <div id="legislativeView" hidden>
+        <section class="controls-panel">
+          <div id="legislativeCityTabs" class="city-selector-bar"></div>
+          <div class="controls-row">
+            <div class="search-box">
+              <input
+                id="legislativeSearchInput"
+                type="search"
+                placeholder="搜尋立委選區或候選人（例：台北第1、原住民）"
+                autocomplete="off"
+              />
+            </div>
+            <label class="select-wrap">
+              <span>排序依據</span>
+              <select id="legislativeSortMetric">
+                <option value="median">各台中位數</option>
+                <option value="cec">中選會</option>
+                <option value="tvbs">TVBS</option>
+                <option value="setn">三立</option>
+                <option value="ebc">東森</option>
+                <option value="ftv">民視</option>
+              </select>
+            </label>
+          </div>
+        </section>
+        <section id="legislativeGrid" class="cities-grid"></section>
+      </div>
+
+      <div id="partyListView" hidden></div>
+
       <!-- Custom Dashboard Builder View -->
       <div id="customView" class="custom-view" hidden>
         <section class="controls-panel custom-controls">
           <div class="controls-row">
             <div class="custom-picker-group">
               <label class="select-wrap">
-                <span>新增市長</span>
-                <select id="addMayorSelect"></select>
+                <span>新增總統/大選</span>
+                <select id="addNationalSelect"></select>
               </label>
-              <button id="addMayorBtn" class="btn btn-primary" type="button">+ 加入市長</button>
+              <button id="addNationalBtn" class="btn btn-primary" type="button">+ 加入大選卡片</button>
 
               <span class="picker-sep"></span>
 
               <label class="select-wrap">
-                <span>新增議員選區</span>
+                <span>新增 2026 市長</span>
+                <select id="addMayorSelect"></select>
+              </label>
+              <button id="addMayorBtn" class="btn" type="button">+ 加入市長</button>
+
+              <span class="picker-sep"></span>
+
+              <label class="select-wrap">
+                <span>新增 2026 議員</span>
                 <select id="addCouncilorCitySelect"></select>
               </label>
               <select id="addCouncilorDistSelect" class="dist-select" aria-label="選擇議員選區"></select>
-              <button id="addCouncilorBtn" class="btn btn-primary" type="button">+ 加入選區</button>
+              <button id="addCouncilorBtn" class="btn" type="button">+ 加入選區</button>
             </div>
           </div>
 
